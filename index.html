@@ -98,11 +98,16 @@
         body:not(.role-admin) .role-admin-only {
             display: none !important;
         }
-        .compact-toolbar-control {
+        .compact-toolbar-control,
+        #absent-tab #absent-table-actions button {
             height: 24px !important;
             min-height: 24px !important;
             padding-top: 2px !important;
             padding-bottom: 2px !important;
+        }
+        #absent-tab .filter-action-bar,
+        #absent-tab #absent-table-actions {
+            align-items: center !important;
         }
         #personnel-tab .personnel-filter-control {
             height: 24px !important;
@@ -1693,8 +1698,8 @@
                     <div class="px-3.5 py-2 bg-slate-100 dark:bg-slate-700/70 border-b border-slate-200 dark:border-slate-600 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                         <span class="font-bold text-xs text-slate-900 dark:text-white">📋 ပျက်ကွက်အင်အားစာရင်း</span>
                         <div class="role-write-action flex items-center gap-1.5 w-full sm:w-auto">
-                            <input type="text" id="new-absent-reason-input" placeholder="အကြောင်းအရင်းအသစ်..." class="flex-1 sm:w-48 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1 text-xs outline-none">
-                            <button onclick="addCustomAbsentReasonCategory()" class="btn-action-light px-2.5 py-1 rounded-lg font-bold text-xs whitespace-nowrap transition">Add New</button>
+                            <input type="text" id="new-absent-reason-input" placeholder="အကြောင်းအရင်းအသစ်..." class="compact-toolbar-control flex-1 sm:w-48 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-0.5 text-xs outline-none">
+                            <button onclick="addCustomAbsentReasonCategory()" class="compact-toolbar-control btn-action-light inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg font-bold text-xs whitespace-nowrap transition">Add New</button>
                         </div>
                     </div>
                     <div class="overflow-x-auto">
@@ -1729,10 +1734,10 @@
                             <div class="filter-action-controls">
                                 <select id="absent-filter-reason" onchange="resetTablePage('absent'); renderAbsentSummary()" class="filter-select-clean py-1.5 text-xs font-normal outline-none"></select>
                             </div>
-                            <div id="absent-table-actions" class="role-write-action flex gap-1.5">
-                                <button onclick="openNewAbsentPersonnelModal()" class="btn-action-light px-2.5 py-1.5 rounded-lg font-bold text-xs whitespace-nowrap transition">Add New</button>
-                                <button onclick="triggerExcelImport('absent')" class="btn-action-light px-2.5 py-1.5 rounded-lg font-bold text-xs whitespace-nowrap transition">Import</button>
-                                <button onclick="exportAbsentExcel()" class="btn-action-light px-2.5 py-1.5 rounded-lg font-bold text-xs whitespace-nowrap transition">Export</button>
+                            <div id="absent-table-actions" class="role-write-action flex items-center gap-1.5">
+                                <button onclick="openNewAbsentPersonnelModal()" class="compact-toolbar-control btn-action-light inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg font-bold text-xs whitespace-nowrap transition">Add New</button>
+                                <button onclick="triggerExcelImport('absent')" class="compact-toolbar-control btn-action-light inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg font-bold text-xs whitespace-nowrap transition">Import</button>
+                                <button onclick="exportAbsentExcel()" class="compact-toolbar-control btn-action-light inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg font-bold text-xs whitespace-nowrap transition">Export</button>
                                 <input type="file" id="ab-excel-input" accept=".xlsx,.xls,.csv,.json" class="hidden" onchange="handleExcelImport(event, 'absent')">
                             </div>
                         </div>
@@ -2434,15 +2439,23 @@
                                 <input id="dep-in-relation" list="dep-relation-datalist" required placeholder="ဥပမာ - ဇနီး / သား / သမီး" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 outline-none focus:border-blue-500">
                                 <datalist id="dep-relation-datalist">
                                     <option value="ဇနီး">
+                                    <option value="ခင်ပွန်း">
                                     <option value="သား">
                                     <option value="သမီး">
-                                    <option value="မိခင်">
-                                    <option value="ဖခင်">
-                                    <option value="ခင်ပွန်း">
-                                    <option value="ညီ">
+                                    <option value="တူ">
+                                    <option value="တူမ">
+                                    <option value="ခယ်မ">
+                                    <option value="မရီး">
+                                    <option value="အစ်မ">
                                     <option value="ညီမ">
                                     <option value="အစ်ကို">
-                                    <option value="အစ်မ">
+                                    <option value="ညီ">
+                                    <option value="ဖခင်">
+                                    <option value="မိခင်">
+                                    <option value="အဘိုး">
+                                    <option value="အဘွား">
+                                    <option value="ယောက္ခမ">
+                                    <option value="ယောက္ခထီး">
                                 </datalist>
                             </div>
                             <div>
@@ -2699,6 +2712,15 @@
                             <button onclick="addReligionItem()" class="text-blue-600 dark:text-blue-400 hover:underline text-xs font-bold py-1">+ အသစ်ထည့်</button>
                         </div>
                         <div id="religion-definitions-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
+                    </div>
+
+                    <!-- Relationship Management (တော်စပ်ပုံ သတ်မှတ်ချက်) -->
+                    <div class="bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
+                        <div class="flex justify-between items-center border-b dark:border-slate-700 pb-2">
+                            <h3 class="font-bold text-slate-900 dark:text-white text-xs">တော်စပ်ပုံ သတ်မှတ်ချက်</h3>
+                            <button onclick="addRelationItem()" class="text-blue-600 dark:text-blue-400 hover:underline text-xs font-bold py-1">+ အသစ်ထည့်</button>
+                        </div>
+                        <div id="relation-definitions-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
                     </div>
 
                     <!-- Custom Pages & Tables Management (Add New Page & Layout Settings - Admin Only) -->
@@ -3669,6 +3691,8 @@ var db = admin.firestore();</pre>
         let armoryStatusList = ['ထုတ်ပေး', 'စတိုကျန်', 'ပြင်ဆင်ဆဲ'];
         let raceList = ['ကချင်', 'ကယား', 'ကရင်', 'ချင်း', 'မွန်', 'ဗမာ', 'ရခိုင်', 'ရှမ်း'];
         let religionList = ['ဗုဒ္ဓ', 'ခရစ်ယာန်', 'မွတ်စလင်', 'ဟိန္ဒူ'];
+        const DEFAULT_RELATION_LIST = ['ဇနီး', 'ခင်ပွန်း', 'သား', 'သမီး', 'တူ', 'တူမ', 'ခယ်မ', 'မရီး', 'အစ်မ', 'ညီမ', 'အစ်ကို', 'ညီ', 'ဖခင်', 'မိခင်', 'အဘိုး', 'အဘွား', 'ယောက္ခမ', 'ယောက္ခထီး'];
+        let relationList = [...DEFAULT_RELATION_LIST];
         let absentReasonCategories = ['ခွင့်', 'ဆေးရုံတက်', 'တာဝန်ခရီး', 'သင်တန်း', 'တပ်တွင်းလခရ', 'တပ်ပြင်လခရ', 'လုံခြုံရေးတာဝန်', 'အခြား'];
         let absentReasonRows = absentReasonCategories.map(r => ({
             reason: r, 'ဌနခ': 0, 'စမရ': 0, 'ထလရ-၁': 0, 'ထလရ-၂': 0, 'စဆရ': 0
@@ -3954,6 +3978,7 @@ var db = admin.firestore();</pre>
         let editingArmoryStatusIndex = -1;
         let editingRaceIndex = -1;
         let editingReligionIndex = -1;
+        let editingRelationIndex = -1;
         let editingAbsentReasonIndex = -1;
         let activePersonnelCategoryTab = 'ALL';
 
@@ -4225,6 +4250,7 @@ var db = admin.firestore();</pre>
                 if (Array.isArray(parsed.armoryStatusList) && parsed.armoryStatusList.length) armoryStatusList = parsed.armoryStatusList;
                 if (Array.isArray(parsed.raceList) && parsed.raceList.length) raceList = parsed.raceList;
                 if (Array.isArray(parsed.religionList) && parsed.religionList.length) religionList = parsed.religionList;
+                if (Array.isArray(parsed.relationList) && parsed.relationList.length) relationList = parsed.relationList;
                 if (Array.isArray(parsed.absentReasonCategories) && parsed.absentReasonCategories.length) absentReasonCategories = parsed.absentReasonCategories;
                 if (Array.isArray(parsed.absentReasonRows)) absentReasonRows = parsed.absentReasonRows;
                 if (Array.isArray(parsed.DEPT_MAPPING) && parsed.DEPT_MAPPING.length) DEPT_MAPPING = parsed.DEPT_MAPPING;
@@ -4606,7 +4632,9 @@ var db = admin.firestore();</pre>
             }
             if (activeTabKey !== 'dashboard') {
                 switchTab('dashboard', { isBackNavigation: true });
+                return;
             }
+            toggleSlideMenu(true);
         }
 
         function switchTab(tabName, options = {}) {
@@ -6685,7 +6713,7 @@ var db = admin.firestore();</pre>
             const payload = {
                 exportedAt: new Date().toISOString(),
                 staffTypeList, statusList, addressTypeList, securityDutyTypeList, armoryCategoryList, armoryStatusList,
-                raceList, religionList, absentReasonCategories, absentReasonRows, DEPT_MAPPING, RANK_DEFINITIONS, POSITION_DEFINITIONS,
+                raceList, religionList, relationList, absentReasonCategories, absentReasonRows, DEPT_MAPPING, RANK_DEFINITIONS, POSITION_DEFINITIONS,
                 rankDefinitionsVersion: RANK_DEFINITIONS_VERSION,
                 personnelData, securityDutyData, armoryData, prodStatementData, announcementData, userRoles, userData
             };
@@ -6791,6 +6819,7 @@ var db = admin.firestore();</pre>
                     armoryStatusList = ['ထုတ်ပေး', 'စတိုကျန်', 'ပြင်ဆင်ဆဲ'];
                     raceList = ['ကချင်', 'ကယား', 'ကရင်', 'ချင်း', 'မွန်', 'ဗမာ', 'ရခိုင်', 'ရှမ်း'];
                     religionList = ['ဗုဒ္ဓ', 'ခရစ်ယာန်', 'မွတ်စလင်', 'ဟိန္ဒူ'];
+                    relationList = [...DEFAULT_RELATION_LIST];
                     DEPT_MAPPING = JSON.parse(JSON.stringify(DEFAULT_DEPT_MAPPING));
                     RANK_DEFINITIONS = JSON.parse(JSON.stringify(DEFAULT_RANK_DEFINITIONS));
                     POSITION_DEFINITIONS = JSON.parse(JSON.stringify(DEFAULT_POSITION_DEFINITIONS));
@@ -6836,6 +6865,7 @@ var db = admin.firestore();</pre>
                     armoryStatusList,
                     raceList,
                     religionList,
+                    relationList,
                     absentReasonCategories,
                     absentReasonRows,
                     DEPT_MAPPING,
@@ -6891,6 +6921,7 @@ var db = admin.firestore();</pre>
                 if (Array.isArray(remoteData.armoryStatusList) && remoteData.armoryStatusList.length) armoryStatusList = remoteData.armoryStatusList;
                 if (Array.isArray(remoteData.raceList) && remoteData.raceList.length) raceList = remoteData.raceList;
                 if (Array.isArray(remoteData.religionList) && remoteData.religionList.length) religionList = remoteData.religionList;
+                if (Array.isArray(remoteData.relationList) && remoteData.relationList.length) relationList = remoteData.relationList;
                 if (Array.isArray(remoteData.absentReasonCategories) && remoteData.absentReasonCategories.length) absentReasonCategories = remoteData.absentReasonCategories;
                 if (Array.isArray(remoteData.absentReasonRows)) absentReasonRows = remoteData.absentReasonRows;
                 if (Array.isArray(remoteData.DEPT_MAPPING) && remoteData.DEPT_MAPPING.length) DEPT_MAPPING = remoteData.DEPT_MAPPING;
@@ -7158,6 +7189,7 @@ var db = admin.firestore();</pre>
                     armoryStatusList,
                     raceList,
                     religionList,
+                    relationList,
                     absentReasonCategories,
                     absentReasonRows,
                     DEPT_MAPPING,
@@ -8703,6 +8735,7 @@ function doGet(e) {
                     armoryStatusList,
                     raceList,
                     religionList,
+                    relationList,
                     absentReasonCategories,
                     absentReasonRows,
                     DEPT_MAPPING,
@@ -9796,8 +9829,130 @@ function doGet(e) {
             syncToFirebaseFirestore('quick_select_login', false);
         }
 
+        function normalizeAuthIdentifier(val) {
+            return String(val || '').trim().replace(/@gmailcom$/i, '@gmail.com');
+        }
+
+        function withAuthPromiseTimeout(promise, ms = 7000, timeoutCode = 'auth/timeout') {
+            let timerId = null;
+            return Promise.race([
+                promise,
+                new Promise((_, reject) => {
+                    timerId = setTimeout(() => {
+                        const err = new Error('Operation timed out');
+                        err.code = timeoutCode;
+                        reject(err);
+                    }, ms);
+                })
+            ]).finally(() => {
+                if (timerId) clearTimeout(timerId);
+            });
+        }
+
+        function mergeRemoteUserAccounts(remoteUsers) {
+            if (!Array.isArray(remoteUsers) || !remoteUsers.length) return false;
+            const byEmail = new Map();
+            (userData || []).forEach(u => {
+                const key = String(u?.username || '').trim().toLowerCase();
+                if (key) byEmail.set(key, u);
+            });
+            let changed = false;
+            remoteUsers.forEach(ru => {
+                if (!ru || typeof ru !== 'object') return;
+                const rEmail = normalizeAuthIdentifier(ru.username || ru['Email/Username'] || '').toLowerCase();
+                if (!rEmail) return;
+                const localMatch = byEmail.get(rEmail);
+                if (!localMatch) {
+                    userData.push({
+                        name: ru.name || ru['အမည်'] || rEmail.split('@')[0],
+                        username: ru.username || ru['Email/Username'] || rEmail,
+                        serviceId: ru.serviceId || ru['Service ID'] || '',
+                        staffType: ru.staffType || '',
+                        rankAbbr: ru.rankAbbr || '',
+                        rankFull: ru.rankFull || '',
+                        deptAbbr: ru.deptAbbr || ru['ဌာန'] || 'ဌနခ',
+                        deptFull: ru.deptFull || 'စက်ရုံဌာနချုပ်',
+                        role: ru.role || ru['Role'] || 'User1',
+                        status: ru.status || ru['Status'] || 'Active',
+                        regDate: ru.regDate || ru['Reg Date'] || new Date().toISOString().split('T')[0],
+                        password: String(ru.password || ''),
+                        authProvider: ru.authProvider || 'signup',
+                        firebaseUid: ru.firebaseUid || '',
+                        photo: ru.photo || ''
+                    });
+                    changed = true;
+                } else {
+                    const mergedPass = String(ru.password || '').trim() || String(localMatch.password || '').trim();
+                    const nextRole = ru.role || localMatch.role;
+                    const nextStatus = ru.status || localMatch.status;
+                    if (mergedPass !== (localMatch.password || '') || nextRole !== localMatch.role || nextStatus !== localMatch.status || (ru.firebaseUid && !localMatch.firebaseUid)) {
+                        Object.assign(localMatch, {
+                            ...ru,
+                            username: localMatch.username || ru.username,
+                            password: mergedPass,
+                            photo: ru.photo || localMatch.photo || ''
+                        });
+                        changed = true;
+                    }
+                }
+            });
+            ensureDefaultOfficialUsers(userData);
+            if (changed) saveSystemState(true);
+            return changed;
+        }
+
+        async function fetchRemoteUsersForLogin(timeoutMs = 7000) {
+            if (navigator.onLine === false) return false;
+            let updated = false;
+
+            // 1. Try Firestore master document with strict timeout (skip quickly if rules deny unauthenticated read)
+            if (typeof getFirestoreMasterDocRef === 'function') {
+                const docRef = getFirestoreMasterDocRef();
+                if (docRef) {
+                    try {
+                        const snap = await withAuthPromiseTimeout(docRef.get(), Math.min(timeoutMs, 3500), 'firestore/timeout');
+                        const remoteData = snap && snap.exists ? snap.data() : null;
+                        if (remoteData && Array.isArray(remoteData.userData) && remoteData.userData.length) {
+                            updated = mergeRemoteUserAccounts(remoteData.userData) || updated;
+                        }
+                    } catch (remoteErr) {}
+                }
+            }
+
+            // 2. Pull userData from Google Sheets backend (works across Web App & Android APK without pre-auth)
+            const webAppUrl = (GOOGLE_SHEETS_CONFIG?.webAppUrl || '').trim();
+            if (webAppUrl) {
+                const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                const abortTimer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+                try {
+                    const sep = webAppUrl.includes('?') ? '&' : '?';
+                    const res = await fetch(`${webAppUrl}${sep}action=pull&_t=${Date.now()}`, {
+                        method: 'GET',
+                        redirect: 'follow',
+                        signal: controller ? controller.signal : undefined
+                    });
+                    if (res && res.ok) {
+                        const gsData = await res.json();
+                        if (gsData && gsData.ok) {
+                            const gsUsers = Array.isArray(gsData.fullState?.userData) && gsData.fullState.userData.length
+                                ? gsData.fullState.userData
+                                : (Array.isArray(gsData.allSheets?.Users?.rows) ? gsData.allSheets.Users.rows : null);
+                            if (gsUsers && gsUsers.length) {
+                                updated = mergeRemoteUserAccounts(gsUsers) || updated;
+                            }
+                        }
+                    }
+                } catch (gsErr) {
+                } finally {
+                    if (abortTimer) clearTimeout(abortTimer);
+                }
+            }
+
+            return updated;
+        }
+
         function findMatchingLoginAccount(rawEmailLower) {
-            const emailLower = (rawEmailLower || '').trim().toLowerCase();
+            const emailLower = normalizeAuthIdentifier(rawEmailLower).toLowerCase();
             if (!emailLower) return null;
             const isAdminIdentifier = emailLower === 'admin' ||
                                       emailLower === 'ppa45929' ||
@@ -9880,14 +10035,14 @@ function doGet(e) {
             if (e && e.preventDefault) e.preventDefault();
             setAuthGatewayError('');
             const submitBtn = document.getElementById('auth-login-submit-btn');
-            if (submitBtn) submitBtn.disabled = true;
+            const originalBtnText = submitBtn ? submitBtn.textContent : 'Account Login';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Logging in...';
+            }
             try {
-                let emailVal = (document.getElementById('login-email')?.value || '').trim();
+                let emailVal = normalizeAuthIdentifier(document.getElementById('login-email')?.value || '');
                 let emailLower = emailVal.toLowerCase();
-                if (emailLower === 'ppa45929@gmailcom') {
-                    emailVal = 'ppa45929@gmail.com';
-                    emailLower = 'ppa45929@gmail.com';
-                }
                 const passVal = (document.getElementById('login-password')?.value || '').trim();
                 const rememberMe = Boolean(document.getElementById('login-remember-me')?.checked);
 
@@ -9906,29 +10061,22 @@ function doGet(e) {
 
                 let matched = findMatchingLoginAccount(emailLower);
 
-                // If not found locally (or local stored password misses on another device), check remote Firestore snapshot once
+                // If not found locally (or stored password differs / missing on another device), check Firestore + Google Sheets
                 const shouldFetchRemote = (!matched || (matched.password && matched.password !== passVal) || (!matched.password && passVal))
-                    && navigator.onLine !== false
-                    && typeof getFirestoreMasterDocRef === 'function';
+                    && navigator.onLine !== false;
                 if (shouldFetchRemote) {
-                    const docRef = getFirestoreMasterDocRef();
-                    if (docRef) {
-                        try {
-                            const snap = await docRef.get();
-                            const remoteData = snap && snap.exists ? snap.data() : null;
-                            if (remoteData && Array.isArray(remoteData.userData) && remoteData.userData.length) {
-                                localStorage.removeItem('DI_LAST_APPLIED_REMOTE_TIME');
-                                applyRemoteFirestoreSnapshot(remoteData);
-                                matched = findMatchingLoginAccount(emailLower);
-                            }
-                        } catch (remoteErr) {}
-                    }
+                    await fetchRemoteUsersForLogin(7000);
+                    matched = findMatchingLoginAccount(emailLower);
                 }
 
                 // If still not found locally and Firebase Auth is configured, try Firebase Email/Password sign-in
-                if (!matched && firebaseAuth && emailVal.includes('@') && passVal) {
+                if (!matched && firebaseAuth && emailVal.includes('@') && passVal && navigator.onLine !== false) {
                     try {
-                        const cred = await firebaseAuth.signInWithEmailAndPassword(emailVal, passVal);
+                        const cred = await withAuthPromiseTimeout(
+                            firebaseAuth.signInWithEmailAndPassword(emailVal, passVal),
+                            8000,
+                            'auth/timeout'
+                        );
                         if (cred && cred.user) {
                             const authEmail = (cred.user.email || emailVal).trim();
                             matched = {
@@ -9977,9 +10125,13 @@ function doGet(e) {
                 if (storedPass && storedPass !== passVal) {
                     const isMasterPass = isMatchedAdmin && (passVal === 'admin' || passVal === '123456' || passVal === 'admin123' || passVal === 'password');
                     let firebaseVerified = false;
-                    if (!isMasterPass && firebaseAuth && (matched.username || '').includes('@')) {
+                    if (!isMasterPass && firebaseAuth && (matched.username || '').includes('@') && navigator.onLine !== false) {
                         try {
-                            const cred = await firebaseAuth.signInWithEmailAndPassword(matched.username, passVal);
+                            const cred = await withAuthPromiseTimeout(
+                                firebaseAuth.signInWithEmailAndPassword(matched.username, passVal),
+                                8000,
+                                'auth/timeout'
+                            );
                             if (cred && cred.user) {
                                 firebaseVerified = true;
                                 matched.password = passVal;
@@ -9994,15 +10146,28 @@ function doGet(e) {
                         document.getElementById('login-password')?.focus();
                         return;
                     }
-                } else if (!storedPass && passVal && firebaseAuth && (matched.username || '').includes('@') && matched.authProvider === 'firebase') {
+                } else if (!storedPass && passVal && firebaseAuth && (matched.username || '').includes('@') && (matched.authProvider === 'firebase' || matched.authProvider === 'signup')) {
+                    if (navigator.onLine === false) {
+                        const msg = 'အင်တာနက် ချိတ်ဆက်မှု မရှိသေးပါ — အင်တာနက် ဖွင့်၍ ထပ်မံကြိုးစားပါ';
+                        setAuthGatewayError(msg);
+                        showToast(msg, 'error');
+                        return;
+                    }
                     try {
-                        const cred = await firebaseAuth.signInWithEmailAndPassword(matched.username, passVal);
+                        const cred = await withAuthPromiseTimeout(
+                            firebaseAuth.signInWithEmailAndPassword(matched.username, passVal),
+                            8000,
+                            'auth/timeout'
+                        );
                         if (cred && cred.user) {
                             matched.password = passVal;
                             matched.firebaseUid = cred.user.uid;
                         }
                     } catch (fbErr) {
-                        const msg = 'စကားဝှက် (Password) မှားယွင်းနေပါသည်';
+                        const errCode = String(fbErr?.code || '');
+                        const msg = (errCode === 'auth/network-request-failed' || errCode === 'auth/timeout')
+                            ? 'အင်တာနက် ချိတ်ဆက်မှု နှေးကွေးနေပါသည် — ခဏအကြာ ထပ်မံကြိုးစားပါ'
+                            : 'စကားဝှက် (Password) မှားယွင်းနေပါသည်';
                         setAuthGatewayError(msg);
                         showToast(msg, 'error');
                         document.getElementById('login-password')?.focus();
@@ -10014,7 +10179,10 @@ function doGet(e) {
                 applyUserSession(matched, true, matched.firebaseUid || '');
                 syncToFirebaseFirestore('login_sync', false);
             } finally {
-                if (submitBtn) submitBtn.disabled = false;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalBtnText;
+                }
             }
         }
 
@@ -10038,12 +10206,8 @@ function doGet(e) {
             const rawDeptSel = document.getElementById('signup-dept')?.value || 'ဌနခ';
             const customDeptVal = (document.getElementById('signup-dept-custom')?.value || '').trim();
             const deptAbbrVal = rawDeptSel === 'CUSTOM' ? (customDeptVal || 'Custom') : (rawDeptSel || 'ဌနခ');
-            let emailVal = (document.getElementById('signup-email')?.value || '').trim();
+            let emailVal = normalizeAuthIdentifier(document.getElementById('signup-email')?.value || '');
             let emailLower = emailVal.toLowerCase();
-            if (emailLower === 'ppa45929@gmailcom') {
-                emailVal = 'ppa45929@gmail.com';
-                emailLower = 'ppa45929@gmail.com';
-            }
             const isPrimaryAdmin = emailLower === 'ppa45929@gmail.com' || emailLower === 'admin' || emailLower === 'ppa45929';
             const roleSelVal = document.getElementById('signup-role')?.value || 'User1';
             const selectedRole = isPrimaryAdmin ? 'Admin' : roleSelVal;
@@ -10081,9 +10245,11 @@ function doGet(e) {
             setAuthGatewayError('');
 
             const existingIdx = userData.findIndex(u => {
-                const uEmail = (u.username || '').trim().toLowerCase();
-                const uId = (u.serviceId || '').trim().toLowerCase();
-                return uEmail === emailLower || (serviceIdVal && uId === serviceIdVal.toLowerCase());
+                const uEmail = (u?.username || '').trim().toLowerCase();
+                const uId = (u?.serviceId || '').trim().toLowerCase();
+                if (uEmail === emailLower || (serviceIdVal && uId === serviceIdVal.toLowerCase())) return true;
+                if (isPrimaryAdmin && uEmail === 'ppa45929@gmail.com') return true;
+                return false;
             });
             if (existingIdx >= 0) {
                 const msg = 'ဤ Email / Account ဖြင့် မှတ်ပုံတင်ပြီးသား ဖြစ်နေပါသည် — Account Login မှ ဝင်ရောက်ပါ';
@@ -10121,6 +10287,9 @@ function doGet(e) {
             saveSystemState();
             syncToFirebaseFirestore(`user_signup:${emailLower}`);
             applyUserSession(newUserRecord, true);
+            if (navigator.onLine !== false) {
+                syncToGoogleSheets(`user_signup:${emailLower}`, false);
+            }
 
             if (firebaseAuth && navigator.onLine !== false && emailVal.includes('@') && passVal.length >= 6) {
                 firebaseAuth.createUserWithEmailAndPassword(emailVal, passVal)
@@ -10160,79 +10329,88 @@ function doGet(e) {
             openGoogleChooserBox();
         }
 
+        function renderGoogleChooserAccounts() {
+            const savedListEl = document.getElementById('saved-google-accounts-list');
+            if (!savedListEl) return;
+            savedListEl.replaceChildren();
+            const accounts = [{
+                name: 'Pyae Phyo Aung (Admin)',
+                email: 'ppa45929@gmail.com',
+                role: 'Admin',
+                isAdmin: true
+            }];
+
+            (userData || []).forEach(u => {
+                const uEmail = (u?.username || '').trim();
+                if (uEmail && uEmail.toLowerCase() !== 'ppa45929@gmail.com' && !accounts.some(a => a.email.toLowerCase() === uEmail.toLowerCase())) {
+                    accounts.push({
+                        name: u.name || uEmail,
+                        email: uEmail,
+                        role: u.role || 'User1',
+                        isAdmin: u.role === 'Admin'
+                    });
+                }
+            });
+
+            accounts.forEach(acc => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600 text-left transition shadow-xs cursor-pointer';
+                btn.addEventListener('click', () => completeGoogleSession(acc.email, acc.name));
+
+                const leftWrap = document.createElement('div');
+                leftWrap.className = 'flex items-center gap-2 min-w-0';
+
+                const badge = document.createElement('div');
+                badge.className = `w-7 h-7 rounded-full ${acc.isAdmin ? 'bg-amber-500 text-white' : 'bg-blue-600 text-white'} flex items-center justify-center font-bold text-xs flex-shrink-0`;
+                badge.textContent = acc.isAdmin ? '★' : String(acc.name || 'U').charAt(0).toUpperCase();
+
+                const textWrap = document.createElement('div');
+                textWrap.className = 'min-w-0';
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'font-bold text-slate-900 dark:text-white truncate text-xs';
+                nameDiv.textContent = acc.name;
+                const emailDiv = document.createElement('div');
+                emailDiv.className = 'text-[10px] text-slate-500 dark:text-slate-400 truncate';
+                emailDiv.textContent = acc.email;
+                textWrap.append(nameDiv, emailDiv);
+                leftWrap.append(badge, textWrap);
+
+                const actionSpan = document.createElement('span');
+                actionSpan.className = 'text-[11px] font-bold text-blue-600 dark:text-blue-400 flex-shrink-0';
+                actionSpan.textContent = 'ဝင်မည် ›';
+
+                btn.append(leftWrap, actionSpan);
+                savedListEl.appendChild(btn);
+            });
+        }
+
         function openGoogleChooserBox() {
             const chooser = document.getElementById('google-chooser-box');
-            const savedListEl = document.getElementById('saved-google-accounts-list');
             const inputEl = document.getElementById('google-custom-email');
             if (!chooser) {
                 completeGoogleSession('ppa45929@gmail.com', 'Pyae Phyo Aung (Admin)');
                 return;
             }
 
-            if (savedListEl) {
-                savedListEl.replaceChildren();
-                const accounts = [{
-                    name: 'Pyae Phyo Aung (Admin)',
-                    email: 'ppa45929@gmail.com',
-                    role: 'Admin',
-                    isAdmin: true
-                }];
-
-                (userData || []).forEach(u => {
-                    const uEmail = (u.username || '').trim();
-                    if (uEmail && uEmail.toLowerCase() !== 'ppa45929@gmail.com' && !accounts.some(a => a.email.toLowerCase() === uEmail.toLowerCase())) {
-                        accounts.push({
-                            name: u.name || uEmail,
-                            email: uEmail,
-                            role: u.role || 'User1',
-                            isAdmin: u.role === 'Admin'
-                        });
-                    }
-                });
-
-                accounts.forEach(acc => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-600 border border-slate-200 dark:border-slate-600 text-left transition shadow-xs cursor-pointer';
-                    btn.addEventListener('click', () => completeGoogleSession(acc.email, acc.name));
-
-                    const leftWrap = document.createElement('div');
-                    leftWrap.className = 'flex items-center gap-2 min-w-0';
-
-                    const badge = document.createElement('div');
-                    badge.className = `w-7 h-7 rounded-full ${acc.isAdmin ? 'bg-amber-500 text-white' : 'bg-blue-600 text-white'} flex items-center justify-center font-bold text-xs flex-shrink-0`;
-                    badge.textContent = acc.isAdmin ? '★' : String(acc.name || 'U').charAt(0).toUpperCase();
-
-                    const textWrap = document.createElement('div');
-                    textWrap.className = 'min-w-0';
-                    const nameDiv = document.createElement('div');
-                    nameDiv.className = 'font-bold text-slate-900 dark:text-white truncate text-xs';
-                    nameDiv.textContent = acc.name;
-                    const emailDiv = document.createElement('div');
-                    emailDiv.className = 'text-[10px] text-slate-500 dark:text-slate-400 truncate';
-                    emailDiv.textContent = acc.email;
-                    textWrap.append(nameDiv, emailDiv);
-                    leftWrap.append(badge, textWrap);
-
-                    const actionSpan = document.createElement('span');
-                    actionSpan.className = 'text-[11px] font-bold text-blue-600 dark:text-blue-400 flex-shrink-0';
-                    actionSpan.textContent = 'ဝင်မည် ›';
-
-                    btn.append(leftWrap, actionSpan);
-                    savedListEl.appendChild(btn);
-                });
-            }
-
+            renderGoogleChooserAccounts();
             chooser.classList.remove('hidden');
             chooser.style.display = '';
             if (inputEl) {
                 inputEl.value = '';
             }
+            if (navigator.onLine !== false) {
+                fetchRemoteUsersForLogin(5000).then(changed => {
+                    if (changed && !chooser.classList.contains('hidden')) {
+                        renderGoogleChooserAccounts();
+                    }
+                }).catch(() => {});
+            }
         }
 
         function submitCustomGoogleEmail() {
             const input = document.getElementById('google-custom-email');
-            let emailVal = (input?.value || '').trim();
+            let emailVal = normalizeAuthIdentifier(input?.value || '');
             if (!emailVal) {
                 const msg = 'Google Email လိပ်စာ ထည့်သွင်းပေးပါ';
                 setAuthGatewayError(msg);
@@ -10240,7 +10418,6 @@ function doGet(e) {
                 input?.focus();
                 return;
             }
-            if (emailVal.toLowerCase() === 'ppa45929@gmailcom') emailVal = 'ppa45929@gmail.com';
             if (!emailVal.includes('@')) {
                 emailVal = emailVal + '@gmail.com';
             }
@@ -10255,14 +10432,17 @@ function doGet(e) {
             completeGoogleSession(emailVal, displayName);
         }
 
-        function completeGoogleSession(email, displayName, firebaseUid = '') {
+        async function completeGoogleSession(email, displayName, firebaseUid = '') {
             setAuthGatewayError('');
-            let normalizedEmail = (email || '').trim().toLowerCase();
-            if (normalizedEmail === 'ppa45929@gmailcom') normalizedEmail = 'ppa45929@gmail.com';
+            let normalizedEmail = normalizeAuthIdentifier(email).toLowerCase();
             if (!normalizedEmail) return;
             const isPrimaryAdmin = normalizedEmail === 'ppa45929@gmail.com' || normalizedEmail === 'admin';
 
-            let existing = userData.find(u => (u.username || '').trim().toLowerCase() === normalizedEmail);
+            let existing = (userData || []).find(u => (u?.username || '').trim().toLowerCase() === normalizedEmail);
+            if (!existing && navigator.onLine !== false) {
+                await fetchRemoteUsersForLogin(5000);
+                existing = (userData || []).find(u => (u?.username || '').trim().toLowerCase() === normalizedEmail);
+            }
             if (!existing) {
                 const todayStr = new Date().toISOString().split('T')[0];
                 existing = {
@@ -10279,6 +10459,9 @@ function doGet(e) {
                 userData.push(existing);
                 saveSystemState();
                 syncToFirebaseFirestore(`google_account_login:${normalizedEmail}`);
+                if (navigator.onLine !== false) {
+                    syncToGoogleSheets(`google_account_login:${normalizedEmail}`, false);
+                }
             } else {
                 if (isPrimaryAdmin && existing.role !== 'Admin') {
                     existing.role = 'Admin';
@@ -14931,3 +15114,683 @@ function doGet(e) {
             showToast(`"${userData[index].name}" ၏ Role အား ${newRole} သို့ ပြောင်းလဲပြီးပါပြီ`, 'success');
         }
 
+        function quickApproveUser(index) {
+            if (!guardWritePermission() || !userData[index]) return;
+            userData[index].status = 'Active';
+            saveSystemState();
+            renderUserManagement();
+            showToast(`"${userData[index].name}" အကောင့်အား Approve ပြုလုပ်ပြီးပါပြီ`, 'success');
+        }
+
+        function toggleUserStatus(index) {
+            if (!guardWritePermission() || !userData[index]) return;
+            if ((userData[index].username || '').toLowerCase() === 'ppa45929@gmail.com') {
+                showToast('ပင်မ Admin အကောင့်အား Suspend ပြုလုပ်ခွင့်မရှိပါ', 'error');
+                return;
+            }
+            userData[index].status = userData[index].status === 'Active' ? 'Suspended' : 'Active';
+            saveSystemState();
+            renderUserManagement();
+            showToast(`အခြေအနေအား ${userData[index].status} သို့ ပြောင်းလဲပြီးပါပြီ`, 'info');
+        }
+
+        function exportUsersExcel() {
+            if (!ensureExcelLibrary()) return;
+            const exportRows = userData.map((u, idx) => ({
+                'စဉ်': idx + 1,
+                'အမည်': u.name,
+                'Email Address': u.username,
+                'ဌာန': getDeptAbbr(u.deptAbbr || u.deptFull),
+                'Role': u.role,
+                'စာရင်းသွင်းရက်စွဲ': formatDisplayDate(u.regDate),
+                'အခြေအနေ': u.status
+            }));
+            const ws = XLSX.utils.json_to_sheet(exportRows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Users');
+            saveWorkbookToLocal(wb, `User_Management_${new Date().toISOString().split('T')[0]}.xlsx`, 'User Management Local Excel ဖိုင် သိမ်းဆည်းပြီးပါပြီ');
+        }
+
+        function renderUserManagement() {
+            const container = document.getElementById('user-list-container');
+            const mobileContainer = document.getElementById('user-mobile-cards');
+            if (!container) return;
+
+            updateUserSummaryBoxes(userData);
+
+            const query = (document.getElementById('user-search')?.value || '').trim().toLowerCase();
+            const roleFilter = document.getElementById('user-filter-role')?.value || 'ALL';
+            const statusFilter = document.getElementById('user-filter-status')?.value || 'ALL';
+
+            const filtered = userData.filter(u => {
+                const matchesQuery = !query ||
+                                     (u.name || '').toLowerCase().includes(query) ||
+                                     (u.username || '').toLowerCase().includes(query) ||
+                                     (u.deptAbbr || '').toLowerCase().includes(query);
+                const matchesRole = roleFilter === 'ALL' || u.role === roleFilter;
+                const matchesStatus = statusFilter === 'ALL' || u.status === statusFilter;
+                return matchesQuery && matchesRole && matchesStatus;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-slate-400">အသုံးပြုသူ စာရင်း မရှိပါ</td></tr>`;
+                if (mobileContainer) mobileContainer.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-800 rounded-xl p-6 text-center text-slate-400 border border-slate-200 dark:border-slate-700">အသုံးပြုသူ စာရင်း မရှိပါ</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map((u, idx) => {
+                const realIndex = userData.indexOf(u);
+                const deptAbbrDisplay = getDeptAbbr(u.deptAbbr || u.deptFull);
+                const isPrimaryAdmin = (u.username || '').toLowerCase() === 'ppa45929@gmail.com';
+                const displayUserName = isPrimaryAdmin && (u.name === 'Admin' || !u.name) ? 'Admin (ppa45929)' : u.name;
+                const roleOptionsHtml = userRoles.map(r => `<option value="${r}" ${r === u.role ? 'selected' : ''}>${r}</option>`).join('');
+                const approveBtn = u.status === 'Pending'
+                    ? `<button onclick="quickApproveUser(${realIndex})" class="ml-1.5 px-2 py-0.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded text-[10px]">Approve</button>`
+                    : '';
+                const toggleLabel = u.status === 'Active' ? 'Suspend' : 'Activate';
+                const toggleColor = u.status === 'Active'
+                    ? 'bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+                    : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300';
+                const isUserHl = typeof isSearchHighlightedRecord === 'function' && isSearchHighlightedRecord('users', u);
+                return `
+                    <tr onclick="openUserDetailDrawer(${realIndex})" ${isUserHl ? 'data-search-highlighted="true"' : ''} class="hover:bg-blue-50/60 dark:hover:bg-slate-700/50 transition text-slate-800 dark:text-slate-200 cursor-pointer${isUserHl ? ' search-row-highlight' : ''}">
+                        <td class="p-3 text-center font-bold text-slate-600 dark:text-slate-300">${toMyanmarNumerals(idx + 1)}</td>
+                        <td class="p-3">
+                            <div class="flex items-center gap-2.5">
+                                ${getUserProfileAvatarHtml(u, 'w-7 h-7')}
+                                <div>
+                                    <div class="font-bold text-slate-900 dark:text-white">${displayUserName}</div>
+                                    <div class="text-[11px] text-slate-400 font-mono">${u.username}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="p-3 font-semibold">${deptAbbrDisplay}</td>
+                        <td class="p-3" onclick="event.stopPropagation()">
+                            <select onchange="quickChangeUserRole(${realIndex}, this.value)" class="bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 text-xs font-bold text-blue-800 dark:text-blue-300 outline-none">
+                                ${roleOptionsHtml}
+                            </select>
+                        </td>
+                        <td class="p-3">${formatDisplayDate(u.regDate)}</td>
+                        <td class="p-3">
+                            <span class="px-2 py-0.5 rounded-md font-bold text-[11px] border ${getUserStatusBadgeClass(u.status)}">${u.status}</span>
+                            ${approveBtn}
+                        </td>
+                        <td class="p-3 text-center space-x-1" onclick="event.stopPropagation()">
+                            <button onclick="selectUserForInlineEdit(${realIndex})" class="p-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-lg font-bold transition" title="ပြင်ဆင်မည်">✏️</button>
+                            <button onclick="toggleUserStatus(${realIndex})" class="px-2 py-1 text-[10px] font-bold rounded-lg ${toggleColor}" title="အခြေအနေ ပြောင်းမည်">${toggleLabel}</button>
+                            <button onclick="confirmDeleteUser(${realIndex})" class="p-1.5 text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-700 rounded-lg transition" title="ဖျက်မည်">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Mobile Cards
+            if (mobileContainer) {
+                mobileContainer.innerHTML = filtered.map((u) => {
+                    const realIndex = userData.indexOf(u);
+                    const deptAbbrDisplay = getDeptAbbr(u.deptAbbr || u.deptFull);
+                    const isPrimaryAdmin = (u.username || '').toLowerCase() === 'ppa45929@gmail.com';
+                    const displayUserName = isPrimaryAdmin && (u.name === 'Admin' || !u.name) ? 'Admin (ppa45929)' : u.name;
+                    const roleOptionsHtml = userRoles.map(r => `<option value="${r}" ${r === u.role ? 'selected' : ''}>${r}</option>`).join('');
+                    const toggleLabel = u.status === 'Active' ? 'Suspend' : 'Activate';
+                    const isUserHl = typeof isSearchHighlightedRecord === 'function' && isSearchHighlightedRecord('users', u);
+
+                    return `
+                        <div onclick="openUserDetailDrawer(${realIndex})" ${isUserHl ? 'data-search-highlighted="true"' : ''} class="bg-white dark:bg-slate-800 p-3.5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-2.5 cursor-pointer${isUserHl ? ' search-row-highlight' : ''}">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    ${getUserProfileAvatarHtml(u, 'w-9 h-9')}
+                                    <div class="min-w-0">
+                                        <div class="font-bold text-slate-900 dark:text-white text-sm truncate">${displayUserName}</div>
+                                        <div class="text-[11px] text-slate-400 font-mono truncate">${u.username}</div>
+                                    </div>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-md font-bold text-[11px] border flex-shrink-0 ${getUserStatusBadgeClass(u.status)}">${u.status}</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 text-xs bg-slate-50 dark:bg-slate-700/50 p-2 rounded-lg" onclick="event.stopPropagation()">
+                                <span>ဌာန: <strong>${deptAbbrDisplay}</strong></span>
+                                <select onchange="quickChangeUserRole(${realIndex}, this.value)" class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 text-xs font-bold text-blue-800 dark:text-blue-300 outline-none">
+                                    ${roleOptionsHtml}
+                                </select>
+                            </div>
+                            <div class="flex items-center justify-between pt-1 border-t dark:border-slate-700" onclick="event.stopPropagation()">
+                                <span class="text-[11px] text-slate-400">${formatDisplayDate(u.regDate)}</span>
+                                <div class="flex gap-1.5">
+                                    ${u.status === 'Pending' ? `<button onclick="quickApproveUser(${realIndex})" class="px-2 py-1 bg-emerald-600 text-white font-bold rounded-lg text-[11px]">Approve</button>` : ''}
+                                    <button onclick="selectUserForInlineEdit(${realIndex})" class="px-2 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-lg font-bold text-[11px]">✏️ Edit</button>
+                                    <button onclick="toggleUserStatus(${realIndex})" class="px-2 py-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg font-bold text-[11px]">${toggleLabel}</button>
+                                    <button onclick="confirmDeleteUser(${realIndex})" class="px-2 py-1 bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 rounded-lg font-bold text-[11px]">🗑️</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // --- SETTINGS MANAGEMENT ---
+        const SETTING_EDIT_ICON_SVG = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>`;
+        const SETTING_DELETE_ICON_SVG = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`;
+
+        function renderSettings() {
+            const isAdmin = typeof isCurrentUserAdmin === 'function' && isCurrentUserAdmin();
+            ['settings-btn-firestore-sync', 'settings-btn-gsheets-sync', 'settings-btn-add-custom-table'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                btn.classList.toggle('hidden', !isAdmin);
+                btn.classList.toggle('inline-flex', isAdmin);
+            });
+            const customPagesCard = document.getElementById('settings-custom-pages-card');
+            if (customPagesCard) customPagesCard.classList.toggle('hidden', !isAdmin);
+            populateFirestoreSettingsInputs();
+            populateGoogleSheetsSettingsInputs();
+            renderSettingsCustomTables();
+            renderStaffTypes();
+            renderDepartmentSettings();
+            showRankCategory(currentRankCategory);
+            renderPositionDefinitions();
+            renderStatusSettings();
+            renderAddressTypeSettings();
+            renderSecurityDutyTypeSettings();
+            renderArmoryCategorySettings();
+            renderArmoryStatusSettings();
+            renderRaceSettings();
+            renderReligionSettings();
+            renderRelationSettings();
+        }
+
+        // RACE / ETHNICITY SETTINGS (လူမျိုး)
+        function renderRaceSettings() {
+            const container = document.getElementById('race-definitions-list');
+            if (!container) return;
+
+            container.innerHTML = raceList.map((race, idx) => {
+                if (editingRaceIndex === idx) {
+                    return `
+                        <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-800 p-2 rounded-lg border border-blue-400">
+                            <input type="text" id="edit-race-val" value="${race}" class="flex-1 min-w-[120px] bg-slate-100 dark:bg-slate-700 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 outline-none">
+                            <div class="flex gap-1.5">
+                                <button onclick="saveRaceItem(${idx})" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs">သိမ်းဆည်းရန်</button>
+                                <button onclick="cancelRaceItem()" class="px-2.5 py-1.5 bg-slate-500 hover:bg-slate-600 text-white rounded-lg text-xs">Cancel</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex justify-between items-center bg-white dark:bg-slate-800 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 text-xs">
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">${race}</span>
+                        <div class="flex gap-1.5">
+                            <button onclick="editRaceItem(${idx})" title="Edit" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_EDIT_ICON_SVG}</button>
+                            <button onclick="deleteRaceItem(${idx})" title="Delete" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_DELETE_ICON_SVG}</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addRaceItem() {
+            if (!guardWritePermission()) return;
+            raceList.push("လူမျိုးအသစ်");
+            editingRaceIndex = raceList.length - 1;
+            saveSystemState();
+            renderRaceSettings();
+        }
+
+        function editRaceItem(idx) {
+            if (!guardWritePermission()) return;
+            editingRaceIndex = idx;
+            renderRaceSettings();
+        }
+
+        function saveRaceItem(idx) {
+            if (!guardWritePermission()) return;
+            const input = document.getElementById('edit-race-val');
+            if (input && input.value.trim() !== "") {
+                raceList[idx] = input.value.trim();
+                saveSystemState();
+                showToast('လူမျိုး သတ်မှတ်ချက် မွမ်းမံပြီးပါပြီ', 'success');
+            }
+            editingRaceIndex = -1;
+            renderRaceSettings();
+        }
+
+        function deleteRaceItem(idx) {
+            if (!guardWritePermission()) return;
+            raceList.splice(idx, 1);
+            editingRaceIndex = -1;
+            saveSystemState();
+            showToast('လူမျိုး သတ်မှတ်ချက် ဖျက်ကွက်ပြီးပါပြီ', 'error');
+            renderRaceSettings();
+        }
+
+        function cancelRaceItem() {
+            editingRaceIndex = -1;
+            renderRaceSettings();
+        }
+
+        // RELIGION SETTINGS (ဘာသာ)
+        function renderReligionSettings() {
+            const container = document.getElementById('religion-definitions-list');
+            if (!container) return;
+
+            container.innerHTML = religionList.map((rel, idx) => {
+                if (editingReligionIndex === idx) {
+                    return `
+                        <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-800 p-2 rounded-lg border border-blue-400">
+                            <input type="text" id="edit-religion-val" value="${rel}" class="flex-1 min-w-[120px] bg-slate-100 dark:bg-slate-700 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 outline-none">
+                            <div class="flex gap-1.5">
+                                <button onclick="saveReligionItem(${idx})" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs">သိမ်းဆည်းရန်</button>
+                                <button onclick="cancelReligionItem()" class="px-2.5 py-1.5 bg-slate-500 hover:bg-slate-600 text-white rounded-lg text-xs">Cancel</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex justify-between items-center bg-white dark:bg-slate-800 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 text-xs">
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">${rel}</span>
+                        <div class="flex gap-1.5">
+                            <button onclick="editReligionItem(${idx})" title="Edit" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_EDIT_ICON_SVG}</button>
+                            <button onclick="deleteReligionItem(${idx})" title="Delete" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_DELETE_ICON_SVG}</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addReligionItem() {
+            if (!guardWritePermission()) return;
+            religionList.push("ဘာသာအသစ်");
+            editingReligionIndex = religionList.length - 1;
+            saveSystemState();
+            renderReligionSettings();
+        }
+
+        function editReligionItem(idx) {
+            if (!guardWritePermission()) return;
+            editingReligionIndex = idx;
+            renderReligionSettings();
+        }
+
+        function saveReligionItem(idx) {
+            if (!guardWritePermission()) return;
+            const input = document.getElementById('edit-religion-val');
+            if (input && input.value.trim() !== "") {
+                religionList[idx] = input.value.trim();
+                saveSystemState();
+                showToast('ဘာသာ သတ်မှတ်ချက် မွမ်းမံပြီးပါပြီ', 'success');
+            }
+            editingReligionIndex = -1;
+            renderReligionSettings();
+        }
+
+        function deleteReligionItem(idx) {
+            if (!guardWritePermission()) return;
+            religionList.splice(idx, 1);
+            editingReligionIndex = -1;
+            saveSystemState();
+            showToast('ဘာသာ သတ်မှတ်ချက် ဖျက်ကွက်ပြီးပါပြီ', 'error');
+            renderReligionSettings();
+        }
+
+        function cancelReligionItem() {
+            editingReligionIndex = -1;
+            renderReligionSettings();
+        }
+
+        // RELATIONSHIP SETTINGS (တော်စပ်ပုံ သတ်မှတ်ချက်)
+        function renderRelationSettings() {
+            const container = document.getElementById('relation-definitions-list');
+            if (!container) return;
+
+            container.innerHTML = (relationList || []).map((rel, idx) => {
+                const safeRel = escapeHtml(rel);
+                if (editingRelationIndex === idx) {
+                    return `
+                        <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-800 p-2 rounded-lg border border-blue-400">
+                            <input type="text" id="edit-relation-val" value="${safeRel}" class="flex-1 min-w-[120px] bg-slate-100 dark:bg-slate-700 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 outline-none">
+                            <div class="flex gap-1.5">
+                                <button onclick="saveRelationItem(${idx})" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs">သိမ်းဆည်းရန်</button>
+                                <button onclick="cancelRelationItem()" class="px-2.5 py-1.5 bg-slate-500 hover:bg-slate-600 text-white rounded-lg text-xs">Cancel</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex justify-between items-center bg-white dark:bg-slate-800 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 text-xs">
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">${safeRel}</span>
+                        <div class="flex gap-1.5">
+                            <button onclick="editRelationItem(${idx})" title="Edit" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_EDIT_ICON_SVG}</button>
+                            <button onclick="deleteRelationItem(${idx})" title="Delete" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_DELETE_ICON_SVG}</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addRelationItem() {
+            if (!guardWritePermission()) return;
+            relationList.push("တော်စပ်ပုံအသစ်");
+            editingRelationIndex = relationList.length - 1;
+            saveSystemState();
+            renderRelationSettings();
+            if (typeof populateDependentFilters === 'function') populateDependentFilters();
+            if (typeof populateDependentFormDropdowns === 'function') populateDependentFormDropdowns();
+        }
+
+        function editRelationItem(idx) {
+            if (!guardWritePermission()) return;
+            editingRelationIndex = idx;
+            renderRelationSettings();
+        }
+
+        function saveRelationItem(idx) {
+            if (!guardWritePermission()) return;
+            const input = document.getElementById('edit-relation-val');
+            if (input && input.value.trim() !== "") {
+                relationList[idx] = input.value.trim();
+                saveSystemState();
+                showToast('တော်စပ်ပုံ သတ်မှတ်ချက် မွမ်းမံပြီးပါပြီ', 'success');
+                if (typeof populateDependentFilters === 'function') populateDependentFilters();
+                if (typeof populateDependentFormDropdowns === 'function') populateDependentFormDropdowns();
+            }
+            editingRelationIndex = -1;
+            renderRelationSettings();
+        }
+
+        function deleteRelationItem(idx) {
+            if (!guardWritePermission()) return;
+            relationList.splice(idx, 1);
+            editingRelationIndex = -1;
+            saveSystemState();
+            showToast('တော်စပ်ပုံ သတ်မှတ်ချက် ဖျက်လိုက်ပြီးပါပြီ', 'error');
+            renderRelationSettings();
+            if (typeof populateDependentFilters === 'function') populateDependentFilters();
+            if (typeof populateDependentFormDropdowns === 'function') populateDependentFormDropdowns();
+        }
+
+        function cancelRelationItem() {
+            editingRelationIndex = -1;
+            renderRelationSettings();
+        }
+
+        // ADDRESS / RESIDENCE TYPE SETTINGS (နေရပ်လိပ်စာ သတ်မှတ်ချက်)
+        function renderAddressTypeSettings() {
+            const container = document.getElementById('address-types-list');
+            if (!container) return;
+
+            container.innerHTML = addressTypeList.map((addr, idx) => {
+                if (editingAddressTypeIndex === idx) {
+                    return `
+                        <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-800 p-2 rounded-lg border border-blue-400">
+                            <input type="text" id="edit-address-type-val" value="${addr}" class="flex-1 min-w-[120px] bg-slate-100 dark:bg-slate-700 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 outline-none">
+                            <div class="flex gap-1.5">
+                                <button onclick="saveAddressTypeItem(${idx})" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs">သိမ်းဆည်းရန်</button>
+                                <button onclick="cancelAddressTypeItem()" class="px-2.5 py-1.5 bg-slate-500 hover:bg-slate-600 text-white rounded-lg text-xs">Cancel</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex justify-between items-center bg-white dark:bg-slate-800 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 text-xs">
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">${addr}</span>
+                        <div class="flex gap-1.5">
+                            <button onclick="editAddressTypeItem(${idx})" title="Edit" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_EDIT_ICON_SVG}</button>
+                            <button onclick="deleteAddressTypeItem(${idx})" title="Delete" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_DELETE_ICON_SVG}</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addAddressTypeItem() {
+            if (!guardWritePermission()) return;
+            addressTypeList.push("နေရပ်လိပ်စာအသစ်");
+            editingAddressTypeIndex = addressTypeList.length - 1;
+            saveSystemState();
+            renderAddressTypeSettings();
+        }
+
+        function editAddressTypeItem(idx) {
+            if (!guardWritePermission()) return;
+            editingAddressTypeIndex = idx;
+            renderAddressTypeSettings();
+        }
+
+        function saveAddressTypeItem(idx) {
+            if (!guardWritePermission()) return;
+            const input = document.getElementById('edit-address-type-val');
+            if (input && input.value.trim() !== "") {
+                addressTypeList[idx] = input.value.trim();
+                saveSystemState();
+                showToast('နေရပ်လိပ်စာ သတ်မှတ်ချက် မွမ်းမံပြီးပါပြီ', 'success');
+            }
+            editingAddressTypeIndex = -1;
+            renderAddressTypeSettings();
+        }
+
+        function deleteAddressTypeItem(idx) {
+            if (!guardWritePermission()) return;
+            addressTypeList.splice(idx, 1);
+            editingAddressTypeIndex = -1;
+            saveSystemState();
+            showToast('နေရပ်လိပ်စာ သတ်မှတ်ချက် ဖျက်ကွက်ပြီးပါပြီ', 'error');
+            renderAddressTypeSettings();
+        }
+
+        function cancelAddressTypeItem() {
+            editingAddressTypeIndex = -1;
+            renderAddressTypeSettings();
+        }
+
+        // CONTROLLED / RESTRICTED INVENTORY CATEGORY SETTINGS (ကြီးကြပ်/ကန့်သတ်ပစ္စည်းများစာရင်း အမျိုးအစား သတ်မှတ်ချက်)
+        function renderArmoryCategorySettings() {
+            const container = document.getElementById('armory-category-types-list');
+            if (!container) return;
+
+            container.innerHTML = armoryCategoryList.map((cat, idx) => {
+                if (editingArmoryCategoryIndex === idx) {
+                    return `
+                        <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-800 p-2 rounded-lg border border-blue-400">
+                            <input type="text" id="edit-armory-category-val" value="${cat}" class="flex-1 min-w-[120px] bg-slate-100 dark:bg-slate-700 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 outline-none">
+                            <div class="flex gap-1.5">
+                                <button onclick="saveArmoryCategoryItem(${idx})" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs">သိမ်းဆည်းရန်</button>
+                                <button onclick="cancelArmoryCategoryItem()" class="px-2.5 py-1.5 bg-slate-500 hover:bg-slate-600 text-white rounded-lg text-xs">Cancel</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex justify-between items-center bg-white dark:bg-slate-800 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 text-xs">
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">${cat}</span>
+                        <div class="flex gap-1.5">
+                            <button onclick="editArmoryCategoryItem(${idx})" title="Edit" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_EDIT_ICON_SVG}</button>
+                            <button onclick="deleteArmoryCategoryItem(${idx})" title="Delete" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_DELETE_ICON_SVG}</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addArmoryCategoryItem() {
+            if (!guardWritePermission()) return;
+            armoryCategoryList.push("အမျိုးအစားအသစ်");
+            editingArmoryCategoryIndex = armoryCategoryList.length - 1;
+            saveSystemState();
+            renderArmoryCategorySettings();
+        }
+
+        function editArmoryCategoryItem(idx) {
+            if (!guardWritePermission()) return;
+            editingArmoryCategoryIndex = idx;
+            renderArmoryCategorySettings();
+        }
+
+        function saveArmoryCategoryItem(idx) {
+            if (!guardWritePermission()) return;
+            const input = document.getElementById('edit-armory-category-val');
+            if (input && input.value.trim() !== "") {
+                armoryCategoryList[idx] = input.value.trim();
+                saveSystemState();
+                initInlineArmoryControls();
+                showToast('ကြီးကြပ်/ကန့်သတ်ပစ္စည်းများစာရင်း အမျိုးအစား မွမ်းမံပြီးပါပြီ', 'success');
+            }
+            editingArmoryCategoryIndex = -1;
+            renderArmoryCategorySettings();
+        }
+
+        function deleteArmoryCategoryItem(idx) {
+            if (!guardWritePermission()) return;
+            armoryCategoryList.splice(idx, 1);
+            editingArmoryCategoryIndex = -1;
+            saveSystemState();
+            initInlineArmoryControls();
+            showToast('ကြီးကြပ်/ကန့်သတ်ပစ္စည်းများစာရင်း အမျိုးအစား ဖျက်ကွက်ပြီးပါပြီ', 'error');
+            renderArmoryCategorySettings();
+        }
+
+        function cancelArmoryCategoryItem() {
+            editingArmoryCategoryIndex = -1;
+            renderArmoryCategorySettings();
+        }
+
+        // SECURITY DUTY TYPE SETTINGS (လုံခြုံရေးအမျိုးအစား)
+        function renderSecurityDutyTypeSettings() {
+            const container = document.getElementById('security-duty-types-list');
+            if (!container) return;
+
+            container.innerHTML = securityDutyTypeList.map((dt, idx) => {
+                if (editingSecurityDutyTypeIndex === idx) {
+                    return `
+                        <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-800 p-2 rounded-lg border border-blue-400">
+                            <input type="text" id="edit-security-duty-type-val" value="${dt}" class="flex-1 min-w-[120px] bg-slate-100 dark:bg-slate-700 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 outline-none">
+                            <div class="flex gap-1.5">
+                                <button onclick="saveSecurityDutyTypeItem(${idx})" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs">သိမ်းဆည်းရန်</button>
+                                <button onclick="cancelSecurityDutyTypeItem()" class="px-2.5 py-1.5 bg-slate-500 hover:bg-slate-600 text-white rounded-lg text-xs">Cancel</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex justify-between items-center bg-white dark:bg-slate-800 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 text-xs">
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">${dt}</span>
+                        <div class="flex gap-1.5">
+                            <button onclick="editSecurityDutyTypeItem(${idx})" title="Edit" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_EDIT_ICON_SVG}</button>
+                            <button onclick="deleteSecurityDutyTypeItem(${idx})" title="Delete" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_DELETE_ICON_SVG}</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addSecurityDutyTypeItem() {
+            if (!guardWritePermission()) return;
+            securityDutyTypeList.push("လုံခြုံရေးအမျိုးအစားအသစ်");
+            editingSecurityDutyTypeIndex = securityDutyTypeList.length - 1;
+            saveSystemState();
+            renderSecurityDutyTypeSettings();
+        }
+
+        function editSecurityDutyTypeItem(idx) {
+            if (!guardWritePermission()) return;
+            editingSecurityDutyTypeIndex = idx;
+            renderSecurityDutyTypeSettings();
+        }
+
+        function saveSecurityDutyTypeItem(idx) {
+            if (!guardWritePermission()) return;
+            const input = document.getElementById('edit-security-duty-type-val');
+            if (input && input.value.trim() !== "") {
+                securityDutyTypeList[idx] = input.value.trim();
+                saveSystemState();
+                initInlineDutyControls();
+                showToast('လုံခြုံရေးအမျိုးအစား သတ်မှတ်ချက် မွမ်းမံပြီးပါပြီ', 'success');
+            }
+            editingSecurityDutyTypeIndex = -1;
+            renderSecurityDutyTypeSettings();
+        }
+
+        function deleteSecurityDutyTypeItem(idx) {
+            if (!guardWritePermission()) return;
+            securityDutyTypeList.splice(idx, 1);
+            editingSecurityDutyTypeIndex = -1;
+            saveSystemState();
+            initInlineDutyControls();
+            showToast('လုံခြုံရေးအမျိုးအစား သတ်မှတ်ချက် ဖျက်ကွက်ပြီးပါပြီ', 'error');
+            renderSecurityDutyTypeSettings();
+        }
+
+        function cancelSecurityDutyTypeItem() {
+            editingSecurityDutyTypeIndex = -1;
+            renderSecurityDutyTypeSettings();
+        }
+
+        // ARMORY ISSUE / DISTRIBUTION STATUS SETTINGS (ဖြန့်ခွဲ-ထုတ်ပေး)
+        function renderArmoryStatusSettings() {
+            const container = document.getElementById('armory-status-types-list');
+            if (!container) return;
+
+            container.innerHTML = armoryStatusList.map((st, idx) => {
+                if (editingArmoryStatusIndex === idx) {
+                    return `
+                        <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-800 p-2 rounded-lg border border-blue-400">
+                            <input type="text" id="edit-armory-status-val" value="${st}" class="flex-1 min-w-[120px] bg-slate-100 dark:bg-slate-700 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 outline-none">
+                            <div class="flex gap-1.5">
+                                <button onclick="saveArmoryStatusItem(${idx})" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs">သိမ်းဆည်းရန်</button>
+                                <button onclick="cancelArmoryStatusItem()" class="px-2.5 py-1.5 bg-slate-500 hover:bg-slate-600 text-white rounded-lg text-xs">Cancel</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex justify-between items-center bg-white dark:bg-slate-800 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 text-xs">
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">${st}</span>
+                        <div class="flex gap-1.5">
+                            <button onclick="editArmoryStatusItem(${idx})" title="Edit" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_EDIT_ICON_SVG}</button>
+                            <button onclick="deleteArmoryStatusItem(${idx})" title="Delete" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_DELETE_ICON_SVG}</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addArmoryStatusItem() {
+            if (!guardWritePermission()) return;
+            armoryStatusList.push("အမျိုးအစားအသစ်");
+            editingArmoryStatusIndex = armoryStatusList.length - 1;
+            saveSystemState();
+            renderArmoryStatusSettings();
+        }
+
+        function editArmoryStatusItem(idx) {
+            if (!guardWritePermission()) return;
+            editingArmoryStatusIndex = idx;
+            renderArmoryStatusSettings();
+        }
+
+        function saveArmoryStatusItem(idx) {
+            if (!guardWritePermission()) return;
+            const input = document.getElementById('edit-armory-status-val');
+            if (input && input.value.trim() !== "") {
+                armoryStatusList[idx] = input.value.trim();
+                saveSystemState();
+                initInlineArmoryControls();
+                showToast('လက်နက်ခဲယမ်း ဖြန့်ခွဲ-ထုတ်ပေး အမျိုးအစား မွမ်းမံပြီးပါပြီ', 'success');
+            }
+            editingArmoryStatusIndex = -1;
+            renderArmoryStatusSettings();
+        }
+
+        function deleteArmoryStatusItem(idx) {
+            if (!guardWritePermission()) return;
+            armoryStatusList.splice(idx, 1);
+            editingArmoryStatusIndex = -1;
+            saveSystemState();
+            initInlineArmoryControls();
+            showToast('လက်နက်ခဲယမ်း ဖြန့်ခွဲ-ထုတ်ပေး အမျိုးအစား ဖျက်ကွက်ပြီးပါပြီ', 'error');
+            renderArmoryStatusSettings();
+        }
+
+        function cancelArmoryStatusItem() {
+            editingArmoryStatusIndex = -1;
+            renderArmoryStatusSettings();
+        }
