@@ -114,10 +114,13 @@
             min-height: 24px;
         }
         /* Unified Typography Weight & Clean Neutral Surfaces */
-        main *:not(h1):not(h2):not(h3):not(th):not(thead *):not(tfoot *),
+        main *:not(h1):not(h1 *):not(h2):not(h2 *):not(h3):not(h3 *):not(th):not(thead *):not(tfoot *),
         aside *:not(h1):not(h2):not(h3),
         #personnel-modal *:not(h1):not(h2):not(h3):not(.modal-field-label),
+        #civilian-master-detail-modal *:not(h1):not(h2):not(h3):not(.modal-field-label),
+        #dependent-detail-modal *:not(h1):not(h2):not(h3):not(.modal-field-label),
         #personnel-form-modal *:not(h1):not(h2):not(h3):not(label),
+        #dependent-entry-modal *:not(h1):not(h2):not(h3):not(label),
         #user-entry-modal *:not(h1):not(h2):not(h3):not(label),
         #reset-select-modal *:not(h1):not(h2):not(h3):not(label),
         #profile-photo-modal *:not(h1):not(h2):not(h3):not(label),
@@ -474,6 +477,9 @@
         }
         html.dark #personnel-modal > div,
         html.dark #detail-drawer-body,
+        html.dark #civilian-master-detail-modal > div,
+        html.dark #dependent-detail-modal > div,
+        html.dark #dependent-entry-modal > div,
         html.dark #personnel-form-modal > div,
         html.dark #user-entry-modal > div,
         html.dark #reset-select-modal > div,
@@ -627,13 +633,57 @@
             line-height: 1.35 !important;
         }
         #personnel-modal .modal-field-label,
-        #civilian-master-detail-modal .modal-field-label {
+        #civilian-master-detail-modal .modal-field-label,
+        #dependent-detail-modal .modal-field-label {
             color: #1E3A8A !important;
             font-weight: 700 !important;
         }
         html.dark #personnel-modal .modal-field-label,
-        html.dark #civilian-master-detail-modal .modal-field-label {
+        html.dark #civilian-master-detail-modal .modal-field-label,
+        html.dark #dependent-detail-modal .modal-field-label {
             color: #BFDBFE !important;
+        }
+        main .filter-label-bold,
+        main h1,
+        main h1 *,
+        main h2,
+        main h2 *,
+        main h3,
+        main h3 *,
+        #dashboard-tab h3,
+        #dashboard-tab h3 *,
+        main .section-heading-bold,
+        #dashboard-prod-total-badge,
+        #dashboard-dependents-total-badge {
+            font-weight: 700 !important;
+        }
+        /* Borderless & Background-Free Filter Dropdowns Across All Screens (Text + Arrow Only) */
+        main select.filter-select-clean,
+        html.dark main select.filter-select-clean {
+            background-color: transparent !important;
+            border: none !important;
+            border-width: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            outline: none !important;
+            width: auto !important;
+            max-width: 100%;
+            padding-left: 0.1rem !important;
+            padding-right: 0.25rem !important;
+            font-weight: 400 !important;
+            cursor: pointer;
+        }
+        main select.filter-select-clean:focus {
+            outline: none !important;
+            box-shadow: none !important;
+        }
+        main select.filter-select-clean option {
+            background-color: #FFFFFF;
+            color: #0F172A;
+        }
+        html.dark main select.filter-select-clean option {
+            background-color: #1E293B;
+            color: #F8FAFC;
         }
     </style>
 </head>
@@ -792,6 +842,9 @@
                 </button>
                 <button id="nav-civilian" onclick="switchTab('civilian')" title="အရပ်သားဝန်ထမ်းစာရင်း" class="nav-btn flex items-center justify-start px-3.5 py-2.5 rounded-xl text-xs font-normal text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 whitespace-nowrap transition">
                     <span class="font-normal">အရပ်သားဝန်ထမ်းစာရင်း</span>
+                </button>
+                <button id="nav-dependents" onclick="switchTab('dependents')" title="ရဲမေ-မှီခိုသူများစာရင်း" class="nav-btn flex items-center justify-start px-3.5 py-2.5 rounded-xl text-xs font-normal text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 whitespace-nowrap transition">
+                    <span class="font-normal">ရဲမေ-မှီခိုသူများစာရင်း</span>
                 </button>
                 <button id="nav-absent" onclick="switchTab('absent')" title="တန်းစီအင်အားစာရင်း" class="nav-btn flex items-center justify-start px-3.5 py-2.5 rounded-xl text-xs font-normal text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 whitespace-nowrap transition">
                     <span class="font-normal">တန်းစီအင်အားစာရင်း</span>
@@ -1062,6 +1115,49 @@
                     <div id="dashboard-weapon-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 pt-1"></div>
                 </div>
 
+                <!-- Dependents Summary Chart & Graph (ရဲမေ-မှီခိုသူ (ဇနီး-သား/သမီးများစာရင်း) အချုပ်ဦးစီးဇယား) -->
+                <div id="dashboard-dependents-chart-card" class="bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3.5">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-200 dark:border-slate-700 pb-2.5">
+                        <div class="flex flex-wrap items-center gap-2 cursor-pointer" onclick="switchTab('dependents')" title="ရဲမေ-မှီခိုသူများစာရင်း မျက်နှာပြင်သို့ သွားရန် နှိပ်ပါ">
+                            <h3 class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm flex items-center gap-1.5">
+                                <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/>
+                                </svg>
+                                <span>ရဲမေ-မှီခိုသူ (ဇနီး-သား/သမီးများစာရင်း) အချုပ်ဦးစီးဇယား</span>
+                            </h3>
+                            <span id="dashboard-dependents-total-badge" class="text-xs font-bold text-slate-700 dark:text-slate-200"></span>
+                        </div>
+                        <div class="flex items-center gap-2 self-end sm:self-auto">
+                            <label for="dashboard-dependents-dept-filter" class="filter-label-bold text-[11px] font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">ဌာန -</label>
+                            <select id="dashboard-dependents-dept-filter" onchange="renderDashboardDependentsChart()" class="filter-select-clean py-1 text-xs font-normal outline-none">
+                                <option value="ALL">ဌာနအားလုံး</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Overview Count & Percentage Cards -->
+                    <div id="dashboard-dependents-overview-banner" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+
+                    <!-- Percentage Charts & Graphs Grid -->
+                    <div id="dashboard-dependents-graphs" class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                        <div class="bg-slate-50/80 dark:bg-slate-700/30 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+                            <div class="text-xs font-bold text-slate-800 dark:text-slate-200">တော်စပ်ပုံအလိုက် အချိုးအစား (%)</div>
+                            <div id="dashboard-dependents-donut-chart"></div>
+                        </div>
+                        <div class="bg-slate-50/80 dark:bg-slate-700/30 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+                            <div class="text-xs font-bold text-slate-800 dark:text-slate-200">ဌာနအလိုက် မှီခိုသူ အရေအတွက်နှင့် ရာခိုင်နှုန်း (%)</div>
+                            <div id="dashboard-dependents-dept-bars" class="space-y-2"></div>
+                        </div>
+                        <div class="bg-slate-50/80 dark:bg-slate-700/30 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+                            <div class="text-xs font-bold text-slate-800 dark:text-slate-200">ရာထူးအလိုက် မှီခိုသူ အချိုးအစား (%)</div>
+                            <div id="dashboard-dependents-pos-bars" class="space-y-2"></div>
+                        </div>
+                    </div>
+
+                    <!-- Compact Summary Table (အချုပ်ဦးစီးဇယား) -->
+                    <div id="dashboard-dependents-summary-table-wrap" class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700"></div>
+                </div>
+
                 <!-- Production Statement Chart Bar (ထုတ်လုပ်မှုစာရင်းရှင်းတမ်း ချက်ဘား) -->
                 <div id="dashboard-prod-chart-card" class="bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3.5">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-200 dark:border-slate-700 pb-2.5">
@@ -1072,11 +1168,11 @@
                                 </svg>
                                 <span>ထုတ်လုပ်မှုစာရင်းရှင်းတမ်း</span>
                             </h3>
-                            <span id="dashboard-prod-total-badge" class="text-xs font-bold text-slate-700 dark:text-slate-200"></span>
+                            <span id="dashboard-prod-total-badge" class="section-heading-bold text-xs font-bold text-slate-700 dark:text-slate-200"></span>
                         </div>
                         <div class="flex items-center gap-2 self-end sm:self-auto">
-                            <label for="dashboard-prod-fy-filter" class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">ထုတ်လုပ်မှုနှစ် -</label>
-                            <select id="dashboard-prod-fy-filter" onchange="renderDashboardProdChart()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1 text-xs font-semibold outline-none focus:border-blue-500">
+                            <label for="dashboard-prod-fy-filter" class="filter-label-bold text-[11px] font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">ထုတ်လုပ်မှုနှစ် -</label>
+                            <select id="dashboard-prod-fy-filter" onchange="renderDashboardProdChart()" class="filter-select-clean py-1 text-xs font-normal outline-none">
                                 <option value="ALL">နှစ်အားလုံး (All Years)</option>
                             </select>
                         </div>
@@ -1238,11 +1334,11 @@
                             </span>
                             <input type="text" id="personnel-search" oninput="renderPersonnelDirectory()" placeholder="ကိုယ်ပိုင်အမှတ်၊ အမည်၊ အဆင့်၊ ဌာန ရှာဖွေရန်..." class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg pl-9 pr-3 py-1 text-xs outline-none focus:border-blue-500">
                         </div>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
-                            <select id="personnel-filter-rank" onchange="resetTablePage('personnel'); renderPersonnelDirectory()" class="personnel-filter-control bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 text-xs outline-none focus:border-blue-500"></select>
-                            <select id="personnel-filter-dept" onchange="resetTablePage('personnel'); renderPersonnelDirectory()" class="personnel-filter-control bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 text-xs outline-none focus:border-blue-500"></select>
-                            <select id="personnel-filter-type" onchange="resetTablePage('personnel'); renderPersonnelDirectory()" class="personnel-filter-control bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 text-xs outline-none focus:border-blue-500"></select>
-                            <select id="personnel-filter-status" onchange="resetTablePage('personnel'); renderPersonnelDirectory()" class="personnel-filter-control bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1 text-xs outline-none focus:border-blue-500"></select>
+                        <div class="flex flex-wrap items-center gap-3 w-full">
+                            <select id="personnel-filter-rank" onchange="resetTablePage('personnel'); renderPersonnelDirectory()" class="personnel-filter-control filter-select-clean py-1 text-xs font-normal outline-none"></select>
+                            <select id="personnel-filter-dept" onchange="resetTablePage('personnel'); renderPersonnelDirectory()" class="personnel-filter-control filter-select-clean py-1 text-xs font-normal outline-none"></select>
+                            <select id="personnel-filter-type" onchange="resetTablePage('personnel'); renderPersonnelDirectory()" class="personnel-filter-control filter-select-clean py-1 text-xs font-normal outline-none"></select>
+                            <select id="personnel-filter-status" onchange="resetTablePage('personnel'); renderPersonnelDirectory()" class="personnel-filter-control filter-select-clean py-1 text-xs font-normal outline-none"></select>
                         </div>
                     </div>
                 </div>
@@ -1365,32 +1461,32 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-3">
                         <div id="civilian-filter-position-wrapper" class="flex items-center gap-1.5">
-                            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">ရာထူး -</span>
-                            <select id="civilian-filter-position" onchange="resetTablePage('civilianMaster'); onCivilianFilterPositionChange()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none">
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">ရာထူး -</span>
+                            <select id="civilian-filter-position" onchange="resetTablePage('civilianMaster'); onCivilianFilterPositionChange()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none">
                                 <option value="">အားလုံးပြရန်</option>
                             </select>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">အဆင့် -</span>
-                            <select id="civilian-filter-rank" onchange="resetTablePage('civilianMaster'); renderCivilianNameListMaster()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none">
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">အဆင့် -</span>
+                            <select id="civilian-filter-rank" onchange="resetTablePage('civilianMaster'); renderCivilianNameListMaster()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none">
                                 <option value="">အားလုံးပြရန်</option>
                             </select>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">ဌာန -</span>
-                            <select id="civilian-filter-dept" onchange="resetTablePage('civilianMaster'); renderCivilianNameListMaster()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none">
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">ဌာန -</span>
+                            <select id="civilian-filter-dept" onchange="resetTablePage('civilianMaster'); renderCivilianNameListMaster()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none">
                                 <option value="">အားလုံးပြရန်</option>
                             </select>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">လက်ရှိအခြေအနေ -</span>
-                            <select id="civilian-filter-status" onchange="resetTablePage('civilianMaster'); renderCivilianNameListMaster()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none">
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">လက်ရှိအခြေအနေ -</span>
+                            <select id="civilian-filter-status" onchange="resetTablePage('civilianMaster'); renderCivilianNameListMaster()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none">
                                 <option value="">အားလုံးပြရန်</option>
                             </select>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">နေရပ်လိပ်စာ -</span>
-                            <select id="civilian-filter-address" onchange="resetTablePage('civilianMaster'); renderCivilianNameListMaster()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none">
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">နေရပ်လိပ်စာ -</span>
+                            <select id="civilian-filter-address" onchange="resetTablePage('civilianMaster'); renderCivilianNameListMaster()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none">
                                 <option value="">အားလုံးပြရန်</option>
                             </select>
                         </div>
@@ -1461,6 +1557,84 @@
                 </div>
             </div>
 
+            <!-- DEPENDENTS TAB (ရဲမေ-မှီခိုသူ (ဇနီး-သား/သမီးများစာရင်း)) -->
+            <section id="dependents-tab" class="tab-content hidden space-y-3">
+                <!-- 4 Compact Summary Cards -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div class="compact-stat-card bg-blue-50 dark:bg-slate-700/60 border border-blue-200 dark:border-slate-600 flex flex-wrap items-center justify-between gap-1 shadow-xs">
+                        <span class="compact-stat-label text-slate-700 dark:text-slate-200">စုစုပေါင်းမှီခိုသူ</span>
+                        <span id="dep-sub-total" class="compact-stat-value text-blue-700 dark:text-blue-300">၀ ဦး</span>
+                    </div>
+                    <div class="compact-stat-card bg-indigo-50 dark:bg-slate-700/60 border border-indigo-200 dark:border-slate-600 flex flex-wrap items-center justify-between gap-1 shadow-xs">
+                        <span class="compact-stat-label text-slate-700 dark:text-slate-200">ရဲမေ (ဇနီး)</span>
+                        <span id="dep-sub-wife" class="compact-stat-value text-indigo-700 dark:text-indigo-300">၀ ဦး</span>
+                    </div>
+                    <div class="compact-stat-card bg-emerald-50 dark:bg-slate-700/60 border border-emerald-200 dark:border-slate-600 flex flex-wrap items-center justify-between gap-1 shadow-xs">
+                        <span class="compact-stat-label text-slate-700 dark:text-slate-200">သား</span>
+                        <span id="dep-sub-son" class="compact-stat-value text-emerald-700 dark:text-emerald-300">၀ ဦး</span>
+                    </div>
+                    <div class="compact-stat-card bg-rose-50 dark:bg-slate-700/60 border border-rose-200 dark:border-slate-600 flex flex-wrap items-center justify-between gap-1 shadow-xs">
+                        <span class="compact-stat-label text-slate-700 dark:text-slate-200">သမီး</span>
+                        <span id="dep-sub-daughter" class="compact-stat-value text-rose-700 dark:text-rose-300">၀ ဦး</span>
+                    </div>
+                </div>
+
+                <!-- Borderless & Background-Free Filter Bar + Filtered Count -->
+                <div class="py-0.5 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-300 whitespace-nowrap">အရေအတွက်</span>
+                        <div class="inline-flex items-center justify-center min-w-[36px] px-2.5 py-1 bg-blue-50 dark:bg-blue-900/40 border border-blue-200 dark:border-blue-800 rounded-lg text-xs whitespace-nowrap">
+                            <strong id="dependents-master-count" class="text-blue-800 dark:text-blue-200 font-bold">၀</strong>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="flex items-center gap-1.5">
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">ဌာန -</span>
+                            <select id="dep-filter-dept" onchange="resetTablePage('dependents'); renderDependents()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">ရာထူး -</span>
+                            <select id="dep-filter-position" onchange="resetTablePage('dependents'); renderDependents()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">ဝန်ထမ်းအမျိုးအစား -</span>
+                            <select id="dep-filter-type" onchange="resetTablePage('dependents'); renderDependents()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">တော်စပ်ပုံ -</span>
+                            <select id="dep-filter-relation" onchange="resetTablePage('dependents'); renderDependents()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">နေရပ်လိပ်စာ -</span>
+                            <select id="dep-filter-address" onchange="resetTablePage('dependents'); renderDependents()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table Action Bar -->
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                    <input type="text" id="dep-search" oninput="resetTablePage('dependents'); renderDependents()" placeholder="ရဲမေ-မှီခိုသူများစာရင်း ရှာဖွေရန်..." class="hidden w-full lg:flex-1 bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-1.5 text-xs outline-none">
+                    <div id="dep-table-actions" class="flex flex-wrap items-center justify-end gap-2 ml-auto">
+                        <button onclick="openColumnConfigModal('dependents')" class="role-admin-only btn-action-light px-2.5 py-1.5 rounded-lg font-bold text-xs shadow-sm transition whitespace-nowrap">ကော်လံပြင်ရန်</button>
+                        <button onclick="openDependentForm(-1)" class="role-write-action btn-action-light px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition whitespace-nowrap">Add New</button>
+                        <button onclick="triggerExcelImport('dependents')" class="role-write-action btn-action-light px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition whitespace-nowrap">Import</button>
+                        <button onclick="exportDependentsExcel()" class="btn-action-light px-3 py-1.5 rounded-lg font-bold text-xs shadow-sm transition whitespace-nowrap">Export</button>
+                        <input type="file" id="dep-excel-input" accept=".xlsx,.xls,.csv,.json" class="hidden" onchange="handleExcelImport(event, 'dependents')">
+                    </div>
+                </div>
+
+                <div id="dependents-mobile-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:hidden"></div>
+
+                <div class="hidden md:block bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-x-auto">
+                    <table class="w-full text-left text-xs whitespace-nowrap">
+                        <thead id="dependents-table-thead" class="bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-600"></thead>
+                        <tbody id="dependents-list-container" class="divide-y divide-slate-200 dark:divide-slate-700 align-middle"></tbody>
+                    </table>
+                </div>
+
+                <div id="dependents-pagination-bar"></div>
+            </section>
+
             <!-- ABSENT STRENGTH & PARADE TAB (တန်းစီအင်အားစာရင်းနှင့် ပျက်ကွက်အမည်စာရင်း) -->
             <section id="absent-tab" class="tab-content hidden space-y-4">
                 <!-- Dedicated Standalone Filter & Count Card (သီးသန့်ကတ်ပြား) -->
@@ -1473,20 +1647,20 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-3">
                         <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">ရာထူး -</span>
-                            <select id="absent-filter-position" onchange="resetTablePage('absent'); onAbsentFilterPositionChange()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none">
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">ရာထူး -</span>
+                            <select id="absent-filter-position" onchange="resetTablePage('absent'); onAbsentFilterPositionChange()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none">
                                 <option value="">အားလုံးပြရန်</option>
                             </select>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">အဆင့် -</span>
-                            <select id="absent-filter-rank" onchange="resetTablePage('absent'); renderAbsentSummary()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none">
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">အဆင့် -</span>
+                            <select id="absent-filter-rank" onchange="resetTablePage('absent'); renderAbsentSummary()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none">
                                 <option value="">အားလုံးပြရန်</option>
                             </select>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">ဌာန -</span>
-                            <select id="absent-filter-dept" onchange="resetTablePage('absent'); renderAbsentSummary()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none">
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">ဌာန -</span>
+                            <select id="absent-filter-dept" onchange="resetTablePage('absent'); renderAbsentSummary()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none">
                                 <option value="">အားလုံးပြရန်</option>
                             </select>
                         </div>
@@ -1553,7 +1727,7 @@
                         <div class="filter-action-bar">
                             <input type="text" id="absent-search" oninput="resetTablePage('absent'); renderAbsentSummary()" placeholder="ပျက်ကွက်အမည်စာရင်း ရှာဖွေရန်..." class="hidden bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs outline-none">
                             <div class="filter-action-controls">
-                                <select id="absent-filter-reason" onchange="resetTablePage('absent'); renderAbsentSummary()" class="bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2 py-1.5 text-xs outline-none"></select>
+                                <select id="absent-filter-reason" onchange="resetTablePage('absent'); renderAbsentSummary()" class="filter-select-clean py-1.5 text-xs font-normal outline-none"></select>
                             </div>
                             <div id="absent-table-actions" class="role-write-action flex gap-1.5">
                                 <button onclick="openNewAbsentPersonnelModal()" class="btn-action-light px-2.5 py-1.5 rounded-lg font-bold text-xs whitespace-nowrap transition">Add New</button>
@@ -1612,16 +1786,16 @@
                 <div class="py-0.5 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-3">
                         <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">လုံခြုံရေးအမျိုးအစား -</span>
-                            <select id="duty-filter-dutytype" onchange="resetTablePage('duty'); renderSecurityDuty()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none"></select>
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">လုံခြုံရေးအမျိုးအစား -</span>
+                            <select id="duty-filter-dutytype" onchange="resetTablePage('duty'); renderSecurityDuty()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">ဌာန -</span>
-                            <select id="duty-filter-dept" onchange="resetTablePage('duty'); renderSecurityDuty()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none"></select>
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">ဌာန -</span>
+                            <select id="duty-filter-dept" onchange="resetTablePage('duty'); renderSecurityDuty()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">ဝန်ထမ်းအမျိုးအစား -</span>
-                            <select id="duty-filter-type" onchange="resetTablePage('duty'); renderSecurityDuty()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none"></select>
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">ဝန်ထမ်းအမျိုးအစား -</span>
+                            <select id="duty-filter-type" onchange="resetTablePage('duty'); renderSecurityDuty()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
                         </div>
                     </div>
                 </div>
@@ -1701,16 +1875,16 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-3">
                         <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">အမျိုးအစား -</span>
-                            <select id="armory-filter-cat" onchange="resetTablePage('armory'); renderArmory()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none"></select>
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">အမျိုးအစား -</span>
+                            <select id="armory-filter-cat" onchange="resetTablePage('armory'); renderArmory()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">ပစ္စည်းအမည် -</span>
-                            <select id="armory-filter-name" onchange="resetTablePage('armory'); renderArmory()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none"></select>
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">ပစ္စည်းအမည် -</span>
+                            <select id="armory-filter-name" onchange="resetTablePage('armory'); renderArmory()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">ဖြန့်ခွဲမှု -</span>
-                            <select id="armory-filter-status" onchange="resetTablePage('armory'); renderArmory()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none"></select>
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">ဖြန့်ခွဲမှု -</span>
+                            <select id="armory-filter-status" onchange="resetTablePage('armory'); renderArmory()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
                         </div>
                     </div>
                 </div>
@@ -1857,16 +2031,16 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-3">
                         <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">Financial Year -</span>
-                            <select id="prod-filter-fy" onchange="resetTablePage('prod'); renderProdStatement()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none"></select>
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">Financial Year -</span>
+                            <select id="prod-filter-fy" onchange="resetTablePage('prod'); renderProdStatement()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">Description -</span>
-                            <select id="prod-filter-desc" onchange="resetTablePage('prod'); renderProdStatement()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none"></select>
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">Description -</span>
+                            <select id="prod-filter-desc" onchange="resetTablePage('prod'); renderProdStatement()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">Nomenclature -</span>
-                            <select id="prod-filter-nom" onchange="resetTablePage('prod'); renderProdStatement()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none"></select>
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">Nomenclature -</span>
+                            <select id="prod-filter-nom" onchange="resetTablePage('prod'); renderProdStatement()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
                         </div>
                     </div>
                 </div>
@@ -2005,12 +2179,12 @@
                 <div class="py-0.5">
                     <div class="flex flex-wrap items-center gap-3">
                         <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">Role -</span>
-                            <select id="user-filter-role" onchange="renderUserManagement()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none focus:border-blue-500"></select>
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">Role -</span>
+                            <select id="user-filter-role" onchange="renderUserManagement()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap">အခြေအနေ -</span>
-                            <select id="user-filter-status" onchange="renderUserManagement()" class="bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 outline-none focus:border-blue-500">
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">အခြေအနေ -</span>
+                            <select id="user-filter-status" onchange="renderUserManagement()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none">
                                 <option value="ALL">အခြေအနေအားလုံး</option>
                                 <option value="Active">Active</option>
                                 <option value="Pending">Pending</option>
@@ -2189,6 +2363,134 @@
                         <div id="armory-custom-fields-container" class="hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-2 border-t border-slate-200 dark:border-slate-700"></div>
                         <div class="pt-2 flex justify-end items-center gap-2 border-t border-slate-200 dark:border-slate-700">
                             <button type="button" onclick="closeArmoryFormModal()" class="px-4 py-2 bg-slate-500 hover:bg-slate-600 text-white rounded-lg font-bold text-xs">Cancel</button>
+                            <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold text-xs">Save</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- DEPENDENTS DETAIL POPUP MODAL (ရဲမေ-မှီခိုသူ အသေးစိတ်ကြည့်ရှု/ပြင်ဆင်/ပယ်ဖျက် Modal) -->
+            <div id="dependent-detail-modal" role="dialog" aria-modal="true" aria-labelledby="dependent-detail-title" onclick="if(event.target === this) closeDependentDetailModal()" class="fixed inset-0 z-[55] hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-4">
+                <div class="bg-white dark:bg-slate-800 rounded-xl max-w-3xl w-full shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden max-h-[92vh] flex flex-col modal-animate">
+                    <div class="bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-800 text-white px-4 py-3 flex justify-between items-center gap-3 flex-shrink-0">
+                        <h3 id="dependent-detail-title" class="font-bold text-sm text-white truncate">မှီခိုသူ အချက်အလက်အသေးစိတ်</h3>
+                        <button type="button" onclick="closeDependentDetailModal()" class="text-white/80 hover:text-white p-1 rounded-lg transition flex-shrink-0" aria-label="ပိတ်မည်">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                    <div id="dependent-detail-fields" class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto"></div>
+                    <div class="px-4 py-3 bg-slate-50 dark:bg-slate-700/30 flex justify-end gap-2 border-t border-slate-200 dark:border-slate-700 flex-shrink-0">
+                        <button type="button" onclick="editDependentFromDetailModal()" class="role-write-action px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-bold text-xs transition">Edit</button>
+                        <button type="button" onclick="deleteDependentFromDetailModal()" class="role-write-action px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-bold text-xs transition">Delete</button>
+                        <button type="button" onclick="closeDependentDetailModal()" class="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg font-bold text-xs transition">Close</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DEPENDENTS ENTRY MODAL (ရဲမေ-မှီခိုသူ ထည့်သွင်း/ပြင်ဆင်ရန် Modal) -->
+            <div id="dependent-entry-modal" role="dialog" aria-modal="true" aria-labelledby="dependent-form-title" onclick="if(event.target === this) closeDependentFormModal()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[60] flex items-center justify-center p-3 sm:p-4 hidden">
+                <div class="bg-white dark:bg-slate-800 rounded-xl max-w-4xl w-full shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden max-h-[92vh] flex flex-col modal-animate">
+                    <div class="bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-800 text-white p-4 flex justify-between items-center flex-shrink-0">
+                        <h3 id="dependent-form-title" class="font-bold text-sm text-white">ရဲမေ-မှီခိုသူ (ဇနီး-သား/သမီးများစာရင်း) အသစ်ထည့်ရန်</h3>
+                        <button type="button" onclick="closeDependentFormModal()" class="text-white/80 hover:text-white text-xl font-bold p-1" title="ပိတ်မည်" aria-label="ပိတ်မည်">&times;</button>
+                    </div>
+                    <form onsubmit="saveDependentForm(event)" class="p-4 sm:p-5 space-y-3 text-xs overflow-y-auto">
+                        <input type="hidden" id="dep-inline-index" value="-1">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                            <div>
+                                <label for="dep-in-id" class="block text-slate-600 dark:text-slate-300 font-semibold mb-1">ကိုယ်ပိုင်အမှတ်</label>
+                                <input id="dep-in-id" list="dep-head-id-datalist" oninput="autoFillDependentByHeadId()" required placeholder="ကိုယ်ပိုင်အမှတ်..." class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 outline-none focus:border-blue-500">
+                                <datalist id="dep-head-id-datalist"></datalist>
+                            </div>
+                            <div>
+                                <label for="dep-in-rank" class="block text-slate-600 dark:text-slate-300 font-semibold mb-1">အဆင့်</label>
+                                <select id="dep-in-rank" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 outline-none focus:border-blue-500"></select>
+                            </div>
+                            <div>
+                                <label for="dep-in-head-name" class="block text-slate-600 dark:text-slate-300 font-semibold mb-1">အိမ်ဦးစီးအမည်</label>
+                                <input id="dep-in-head-name" required class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="dep-in-dept" class="block text-slate-600 dark:text-slate-300 font-semibold mb-1">ဌာနအမည်</label>
+                                <select id="dep-in-dept" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 outline-none focus:border-blue-500"></select>
+                            </div>
+                            <div>
+                                <label for="dep-in-position" class="block text-slate-600 dark:text-slate-300 font-semibold mb-1">ရာထူး</label>
+                                <select id="dep-in-position" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 outline-none focus:border-blue-500"></select>
+                            </div>
+                            <div>
+                                <label for="dep-in-head-gender" class="block text-slate-600 dark:text-slate-300 font-semibold mb-1">အိမ်ဦးစီး-လိင်</label>
+                                <select id="dep-in-head-gender" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 outline-none focus:border-blue-500">
+                                    <option value="ကျား">ကျား</option>
+                                    <option value="မ">မ</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="dep-in-staff-type" class="block text-slate-600 dark:text-slate-300 font-semibold mb-1">ဝန်ထမ်းအမျိုးအစား</label>
+                                <select id="dep-in-staff-type" onchange="syncDependentFormRanks()" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 outline-none focus:border-blue-500"></select>
+                            </div>
+                            <div>
+                                <label for="dep-in-relation" class="block text-slate-600 dark:text-slate-300 font-semibold mb-1">တော်စပ်ပုံ</label>
+                                <input id="dep-in-relation" list="dep-relation-datalist" required placeholder="ဥပမာ - ဇနီး / သား / သမီး" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 outline-none focus:border-blue-500">
+                                <datalist id="dep-relation-datalist">
+                                    <option value="ဇနီး">
+                                    <option value="သား">
+                                    <option value="သမီး">
+                                    <option value="မိခင်">
+                                    <option value="ဖခင်">
+                                    <option value="ခင်ပွန်း">
+                                    <option value="ညီ">
+                                    <option value="ညီမ">
+                                    <option value="အစ်ကို">
+                                    <option value="အစ်မ">
+                                </datalist>
+                            </div>
+                            <div>
+                                <label for="dep-in-member-name" class="block text-slate-600 dark:text-slate-300 font-semibold mb-1">မိသားစုဝင်-အမည်</label>
+                                <input id="dep-in-member-name" required class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="dep-in-member-gender" class="block text-slate-600 dark:text-slate-300 font-semibold mb-1">မိသားစုဝင်-လိင်</label>
+                                <select id="dep-in-member-gender" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 outline-none focus:border-blue-500">
+                                    <option value="မ">မ</option>
+                                    <option value="ကျား">ကျား</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="dep-in-dob" class="block text-slate-600 dark:text-slate-300 font-semibold mb-1">မွေးသက္ကရာဇ်</label>
+                                <input type="date" id="dep-in-dob" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="dep-in-nrc" class="block text-slate-600 dark:text-slate-300 font-semibold mb-1">နိုင်ငံသားစိစစ်ရေးကတ်အမှတ်</label>
+                                <input id="dep-in-nrc" placeholder="၁၂/အစန(နိုင်)၁၂၃၄၅၆" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="dep-in-mother-name" class="block text-slate-600 dark:text-slate-300 font-semibold mb-1">အမိအမည်</label>
+                                <input id="dep-in-mother-name" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="dep-in-address" class="block text-slate-600 dark:text-slate-300 font-semibold mb-1">နေရပ်လိပ်စာ</label>
+                                <input id="dep-in-address" list="dep-address-datalist" placeholder="နေရပ်လိပ်စာ..." class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 outline-none focus:border-blue-500">
+                                <datalist id="dep-address-datalist"></datalist>
+                            </div>
+                            <div>
+                                <label for="dep-in-race" class="block text-slate-600 dark:text-slate-300 font-semibold mb-1">လူမျိုး</label>
+                                <input id="dep-in-race" list="dep-race-datalist" placeholder="လူမျိုး..." class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 outline-none focus:border-blue-500">
+                                <datalist id="dep-race-datalist"></datalist>
+                            </div>
+                            <div>
+                                <label for="dep-in-religion" class="block text-slate-600 dark:text-slate-300 font-semibold mb-1">ဘာသာ</label>
+                                <input id="dep-in-religion" list="dep-religion-datalist" placeholder="ဘာသာ..." class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 outline-none focus:border-blue-500">
+                                <datalist id="dep-religion-datalist"></datalist>
+                            </div>
+                            <div class="sm:col-span-2 md:col-span-2">
+                                <label for="dep-in-remark" class="block text-slate-600 dark:text-slate-300 font-semibold mb-1">မှတ်ချက်</label>
+                                <input id="dep-in-remark" class="w-full bg-slate-50 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg px-2.5 py-2 outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+                        <div id="dependents-custom-fields-container" class="hidden grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 pt-2 border-t border-slate-200 dark:border-slate-700"></div>
+                        <div class="pt-2 flex justify-end items-center gap-2 border-t border-slate-200 dark:border-slate-700">
+                            <button type="button" onclick="closeDependentFormModal()" class="px-4 py-2 bg-slate-500 hover:bg-slate-600 text-white rounded-lg font-bold text-xs">Cancel</button>
                             <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold text-xs">Save</button>
                         </div>
                     </form>
@@ -3097,6 +3399,10 @@ var db = admin.firestore();</pre>
                         <span>ကြီးကြပ်/ကန့်သတ်ပစ္စည်းများစာရင်း (Controlled &amp; Restricted List)</span>
                     </label>
                     <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="reset-target" value="dependents" onchange="handleResetTargetCheckboxChange()" class="rounded text-blue-600">
+                        <span>ရဲမေ-မှီခိုသူများစာရင်း (Dependents List)</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
                         <input type="checkbox" name="reset-target" value="prod" onchange="handleResetTargetCheckboxChange()" class="rounded text-blue-600">
                         <span>ထုတ်လုပ်မှုစာရင်းရှင်းတမ်း (Prod; Statement)</span>
                     </label>
@@ -3202,6 +3508,7 @@ var db = admin.firestore();</pre>
         };
         const DEFAULT_TABLE_COLUMN_CONFIG = {
             personnel: { customColumns: [], labelOverrides: {}, hiddenColumns: [] },
+            dependents: { customColumns: [], labelOverrides: {}, hiddenColumns: ['id', 'rank', 'dob', 'nrc', 'motherName', 'race', 'religion'], defaultsVersion: 2 },
             duty: { customColumns: [], labelOverrides: {}, hiddenColumns: [] },
             armory: { customColumns: [], labelOverrides: {}, hiddenColumns: [] },
             prod: { customColumns: [], labelOverrides: {}, hiddenColumns: [] }
@@ -3437,6 +3744,7 @@ var db = admin.firestore();</pre>
             { category: 'ခဲယမ်း', weaponType: '5.56mm Ball Cartridge', model: 'M193 Standard', code: 'AMO-201', serial: 'LOT-556A', dept: '-', status: 'စတိုကျန်', quantity: 0, ledgerQty: 12000, storeQty: 12000, remarks: 'သေတ္တာ ၁၂ လုံး' },
             { category: 'ဆက်စပ်ပစ္စည်း', weaponType: '5.56mm ကျည်အိမ် (Magazine)', model: '30-Round Polymer', code: 'ACC-401', serial: 'MAG-2026', dept: 'တပ်တွင်းလခရ', status: 'ထုတ်ပေး', quantity: 20, ledgerQty: 100, storeQty: 80, remarks: 'လုံခြုံရေးအဖွဲ့သို့ ထုတ်ပေး' }
         ];
+        let dependentsData = [];
         let prodStatementData = [
             { nomenclature: '5.56mm Rifle Barrel Assembly', au: 'Nos', debtYear: '25-26', debt2526: 120, planYear: '26-27', plan2627: 600, totalPlan: 720, description: 'Prod;', apr: 60, may: 65, jun: 70, jul: 60, aug: 55, sep: 60, oct: 50, nov: 0, dec: 0, jan: 0, feb: 0, mar: 0, total: 420, remark: 'ထလရ-၁ ပုံမှန်ထုတ်လုပ်မှု', financialYears: '2026-2027' },
             { nomenclature: '5.56mm Magazine Box (30 Rds)', au: 'Nos', debtYear: '25-26', debt2526: 250, planYear: '26-27', plan2627: 1500, totalPlan: 1750, description: 'Prod;', apr: 150, may: 160, jun: 140, jul: 155, aug: 170, sep: 165, oct: 145, nov: 0, dec: 0, jan: 0, feb: 0, mar: 0, total: 1085, remark: 'သံပြားဖိစက်ဌာနစိတ်', financialYears: '2026-2027' },
@@ -3657,6 +3965,7 @@ var db = admin.firestore();</pre>
             soldier: 1,
             staff: 1,
             civilian: 1,
+            dependents: 1,
             civilianMaster: 1,
             ALL: 1,
             absent: 1,
@@ -3687,6 +3996,7 @@ var db = admin.firestore();</pre>
             tablePageState[targetKey] = Math.max(1, newPage);
             if (key === 'personnel') renderPersonnelDirectory();
             else if (key === 'civilianMaster') renderCivilianNameListMaster();
+            else if (key === 'dependents') renderDependents();
             else if (key === 'absent') renderAbsentSummary();
             else if (key === 'duty') renderSecurityDuty();
             else if (key === 'armory') renderArmory();
@@ -3941,6 +4251,7 @@ var db = admin.firestore();</pre>
                 if (Array.isArray(parsed.securityDutyData)) securityDutyData = parsed.securityDutyData;
                 syncSecurityDutyWithPersonnel();
                 if (Array.isArray(parsed.armoryData)) armoryData = parsed.armoryData;
+                if (Array.isArray(parsed.dependentsData)) dependentsData = parsed.dependentsData;
                 if (Array.isArray(parsed.prodStatementData)) prodStatementData = parsed.prodStatementData;
                 if (Array.isArray(parsed.announcementData)) announcementData = parsed.announcementData;
                 if (Array.isArray(parsed.userRoles) && parsed.userRoles.length) userRoles = parsed.userRoles;
@@ -4085,6 +4396,7 @@ var db = admin.firestore();</pre>
         function getGlobalSearchCollections() {
             const collections = [
                 { label: 'ဝန်ထမ်း', records: personnelData, type: 'personnel' },
+                { label: 'ရဲမေ-မှီခိုသူ', records: dependentsData, type: 'dependents' },
                 { label: 'လုံခြုံရေး', records: securityDutyData, type: 'duty' },
                 { label: 'ကြီးကြပ်/ကန့်သတ်', records: armoryData, type: 'armory' },
                 { label: 'Prod; Statement', records: prodStatementData, type: 'prod' },
@@ -4147,7 +4459,7 @@ var db = admin.firestore();</pre>
                 const firstCustomVal = match.type === 'custom-table'
                     ? Object.values(record || {}).find(v => v !== null && v !== undefined && String(v).trim() !== '')
                     : '';
-                title.textContent = String(record.title || record.name || record.weaponType || record.nomenclature || record.username || record.id || firstCustomVal || 'စာရင်း');
+                title.textContent = String(record.title || record.memberName || record.name || record.headName || record.weaponType || record.nomenclature || record.username || record.id || firstCustomVal || 'စာရင်း');
                 const subtitle = document.createElement('span');
                 subtitle.className = 'block text-slate-500 dark:text-slate-400';
                 const detail = match.type === 'announcement'
@@ -4184,6 +4496,17 @@ var db = admin.firestore();</pre>
                 const idx = records.findIndex(p => isSearchHighlightedRecord('personnel', p));
                 tablePageState.civilianMaster = idx >= 0 ? Math.floor(idx / CIVILIAN_MASTER_ITEMS_PER_PAGE) + 1 : 1;
                 renderCivilianNameListMaster();
+            } else if (match.type === 'dependents') {
+                const searchInput = document.getElementById('dep-search');
+                if (searchInput) searchInput.value = '';
+                ['dep-filter-dept', 'dep-filter-position', 'dep-filter-type', 'dep-filter-relation', 'dep-filter-address'].forEach(id => {
+                    const filter = document.getElementById(id);
+                    if (filter) filter.value = 'ALL';
+                });
+                const sortedDeps = getFilteredDependents();
+                const idx = sortedDeps.findIndex(d => isSearchHighlightedRecord('dependents', d));
+                tablePageState.dependents = idx >= 0 ? Math.floor(idx / ITEMS_PER_PAGE) + 1 : 1;
+                renderDependents();
             } else if (match.type === 'duty') {
                 const searchInput = document.getElementById('duty-search');
                 if (searchInput) searchInput.value = '';
@@ -4341,6 +4664,7 @@ var db = admin.firestore();</pre>
                 soldier: { sectionId: 'civilian-master-tab', title: 'စစ်သည်အမည်စာရင်း', category: 'စစ်သည်', positionFilter: 'စစ်သည်' },
                 staff: { sectionId: 'civilian-master-tab', title: 'အမြဲတမ်းဝန်ထမ်းစာရင်း', category: 'အမြဲတမ်းဝန်ထမ်း', positionFilter: 'အမြဲတမ်းဝန်ထမ်း' },
                 civilian: { sectionId: 'civilian-master-tab', title: 'အရပ်သားဝန်ထမ်းစာရင်း', category: 'အရပ်သားဝန်ထမ်း', positionFilter: 'အရပ်သားဝန်ထမ်း' },
+                dependents: { sectionId: 'dependents-tab', title: 'ရဲမေ-မှီခိုသူ (ဇနီး-သား/သမီးများစာရင်း)', category: 'ALL', positionFilter: '' },
                 'civilian-master': { sectionId: 'civilian-master-tab', title: 'Name List Master', category: 'ALL', positionFilter: '' },
                 personnel: { sectionId: 'civilian-master-tab', title: 'Name List Master', category: 'ALL', positionFilter: '' },
                 absent: { sectionId: 'absent-tab', title: 'တန်းစီအင်အားစာရင်းနှင့် ပျက်ကွက်အမည်စာရင်း', category: 'ALL', positionFilter: '' },
@@ -4441,6 +4765,9 @@ var db = admin.firestore();</pre>
             } else if (tabName === 'personnel') {
                 initInlinePersonnelControls();
                 renderPersonnelDirectory();
+            } else if (tabName === 'dependents') {
+                initInlineDependentsControls();
+                renderDependents();
             } else if (tabName === 'absent') {
                 tablePageState.absent = 1;
                 const posSelect = document.getElementById('absent-filter-position');
@@ -5971,6 +6298,7 @@ var db = admin.firestore();</pre>
             const map = {
                 personnel: 'p-excel-input',
                 'civilian-master': 'civilian-master-excel-input',
+                dependents: 'dep-excel-input',
                 absent: 'ab-excel-input',
                 duty: 'd-excel-input',
                 armory: 'a-excel-input',
@@ -6141,6 +6469,53 @@ var db = admin.firestore();</pre>
                         });
                         saveSystemState();
                         renderSecurityDuty();
+                        renderDashboardView();
+                    } else if (scope === 'dependents') {
+                        rows.forEach(r => {
+                            const getVal = (...keys) => {
+                                for (const k of keys) {
+                                    if (r[k] !== undefined && r[k] !== null && String(r[k]).trim() !== '') return String(r[k]).trim();
+                                }
+                                return '';
+                            };
+                            const memberName = getVal('မိသားစုဝင်-အမည်', 'မိသားစုဝင်အမည်', 'အမည်', 'Member Name');
+                            const headName = getVal('အိမ်ဦးစီးအမည်', 'Head Name', 'ဝန်ထမ်းအမည်');
+                            const idVal = getVal('ကိုယ်ပိုင်အမှတ်', 'ID');
+                            if (!memberName && !headName && !idVal) return;
+                            const dobRaw = r['မွေးသက္ကရာဇ်'] ?? r.DOB ?? '';
+                            const dobVal = typeof dobRaw === 'number'
+                                ? new Date(Date.UTC(1899, 11, 30) + dobRaw * 86400000).toISOString().slice(0, 10)
+                                : String(dobRaw).trim();
+                            const rankRaw = getVal('အဆင့်', 'Rank');
+                            const deptRaw = getVal('ဌာနအမည်', 'ဌာန', 'Dept');
+                            dependentsData.unshift({
+                                id: idVal,
+                                rankFull: getRankFull(rankRaw),
+                                rankAbbr: getRankAbbr(rankRaw),
+                                headName,
+                                deptFull: getDeptFull(deptRaw),
+                                deptAbbr: getDeptAbbr(deptRaw),
+                                position: getVal('ရာထူး', 'Position'),
+                                headGender: getVal('အိမ်ဦးစီး-လိင်', 'Head Gender'),
+                                staffType: getVal('ဝန်ထမ်းအမျိုးအစား', 'Staff Type') || 'သန္ဓေ',
+                                relation: getVal('တော်စပ်ပုံ', 'Relation'),
+                                memberName,
+                                memberGender: getVal('မိသားစုဝင်-လိင်', 'Member Gender', 'ကျား/မ'),
+                                dob: dobVal,
+                                nrc: getVal('နိုင်ငံသားစိစစ်ရေးကတ်အမှတ်', 'မှတ်ပုံတင်အမှတ်', 'NRC'),
+                                motherName: getVal('အမိအမည်', 'Mother Name'),
+                                address: getVal('နေရပ်လိပ်စာ', 'Address'),
+                                race: getVal('လူမျိုး', 'Race'),
+                                religion: getVal('ဘာသာ', 'Religion'),
+                                remark: getVal('မှတ်ချက်', 'Remark', 'Remarks'),
+                                customFields: {}
+                            });
+                            importedCount++;
+                        });
+                        tablePageState.dependents = 1;
+                        saveSystemState();
+                        initInlineDependentsControls();
+                        renderDependents();
                         renderDashboardView();
                     } else if (scope === 'armory') {
                         rows.forEach(r => {
@@ -6401,6 +6776,7 @@ var db = admin.firestore();</pre>
                     securityDutyData = dt === 'ALL' ? [] : securityDutyData.filter(d => d.dutyType !== dt);
                 }
                 if (checkedTargets.includes('armory')) armoryData = [];
+                if (checkedTargets.includes('dependents')) dependentsData = [];
                 if (checkedTargets.includes('prod')) prodStatementData = [];
                 if (checkedTargets.includes('announcements')) announcementData = [];
                 if (checkedTargets.includes('users')) {
@@ -6425,6 +6801,7 @@ var db = admin.firestore();</pre>
                 renderAbsentSummary();
                 renderSecurityDuty();
                 renderArmory();
+                renderDependents();
                 renderProdStatement();
                 renderAnnouncementView();
                 renderUserManagement();
@@ -6468,6 +6845,7 @@ var db = admin.firestore();</pre>
                     personnelData,
                     securityDutyData,
                     armoryData,
+                    dependentsData,
                     prodStatementData,
                     announcementData,
                     userRoles,
@@ -6538,6 +6916,7 @@ var db = admin.firestore();</pre>
                 }
                 if (Array.isArray(remoteData.securityDutyData)) securityDutyData = remoteData.securityDutyData;
                 if (Array.isArray(remoteData.armoryData)) armoryData = remoteData.armoryData;
+                if (Array.isArray(remoteData.dependentsData)) dependentsData = remoteData.dependentsData;
                 if (Array.isArray(remoteData.prodStatementData)) prodStatementData = remoteData.prodStatementData;
                 if (Array.isArray(remoteData.announcementData)) {
                     const prevAnnById = new Map();
@@ -6599,6 +6978,7 @@ var db = admin.firestore();</pre>
                 renderAbsentSummary();
                 renderSecurityDuty();
                 renderArmory();
+                renderDependents();
                 renderProdStatement();
                 renderAnnouncementView();
                 renderUserManagement();
@@ -6787,6 +7167,7 @@ var db = admin.firestore();</pre>
                     personnelData,
                     securityDutyData,
                     armoryData,
+                    dependentsData,
                     prodStatementData,
                     announcementData,
                     userRoles,
@@ -7203,6 +7584,7 @@ function doGet(e) {
           NameList_Master: readSheetObjects(ss, 'NameList_Master'),
           Security_Duty: readSheetObjects(ss, 'လုံခြုံရေးတာဝန်'),
           Armory_Stock: readSheetObjects(ss, 'ကြီးကြပ်ကန့်သတ်ပစ္စည်း'),
+          Dependents: readSheetObjects(ss, 'ရဲမေ-မှီခိုသူ'),
           Prod_Statement: readSheetObjects(ss, 'ထုတ်လုပ်မှုရှင်းတမ်း'),
           Announcement: readSheetObjects(ss, 'Announcement')
         }
@@ -7244,6 +7626,25 @@ function doGet(e) {
                 { key: 'religion', label: 'ဘာသာ' },
                 { key: 'phone', label: 'ဖုန်းနံပါတ်' },
                 { key: 'remarks', label: 'မှတ်ချက်' }
+            ],
+            dependents: [
+                { key: 'id', label: 'ကိုယ်ပိုင်အမှတ်' },
+                { key: 'rank', label: 'အဆင့်' },
+                { key: 'headName', label: 'အိမ်ဦးစီးအမည်' },
+                { key: 'dept', label: 'ဌာနအမည်' },
+                { key: 'position', label: 'ရာထူး' },
+                { key: 'headGender', label: 'အိမ်ဦးစီး-လိင်' },
+                { key: 'staffType', label: 'ဝန်ထမ်းအမျိုးအစား' },
+                { key: 'relation', label: 'တော်စပ်ပုံ' },
+                { key: 'memberName', label: 'မိသားစုဝင်-အမည်' },
+                { key: 'memberGender', label: 'မိသားစုဝင်-လိင်' },
+                { key: 'dob', label: 'မွေးသက္ကရာဇ်' },
+                { key: 'nrc', label: 'နိုင်ငံသားစိစစ်ရေးကတ်အမှတ်' },
+                { key: 'motherName', label: 'အမိအမည်' },
+                { key: 'address', label: 'နေရပ်လိပ်စာ' },
+                { key: 'race', label: 'လူမျိုး' },
+                { key: 'religion', label: 'ဘာသာ' },
+                { key: 'remark', label: 'မှတ်ချက်' }
             ],
             duty: [
                 { key: 'id', label: 'ကိုယ်ပိုင်အမှတ်' },
@@ -7305,12 +7706,18 @@ function doGet(e) {
             const out = {};
             Object.keys(DEFAULT_TABLE_COLUMN_CONFIG).forEach(modKey => {
                 const src = (cfg && cfg[modKey] && typeof cfg[modKey] === 'object') ? cfg[modKey] : {};
+                const targetVersion = DEFAULT_TABLE_COLUMN_CONFIG[modKey]?.defaultsVersion || 0;
+                const srcVersion = Number(src.defaultsVersion) || 0;
+                const shouldResetDefaults = targetVersion > 0 && srcVersion < targetVersion;
                 out[modKey] = {
                     customColumns: Array.isArray(src.customColumns)
                         ? src.customColumns.filter(c => c && c.key && c.label).map(c => ({ key: String(c.key), label: String(c.label) }))
                         : [],
                     labelOverrides: (src.labelOverrides && typeof src.labelOverrides === 'object') ? { ...src.labelOverrides } : {},
-                    hiddenColumns: Array.isArray(src.hiddenColumns) ? [...new Set(src.hiddenColumns.map(String))] : []
+                    hiddenColumns: (!shouldResetDefaults && Array.isArray(src.hiddenColumns))
+                        ? [...new Set(src.hiddenColumns.map(String))]
+                        : [...(DEFAULT_TABLE_COLUMN_CONFIG[modKey]?.hiddenColumns || [])],
+                    ...(targetVersion > 0 ? { defaultsVersion: targetVersion } : {})
                 };
             });
             return out;
@@ -7398,6 +7805,7 @@ function doGet(e) {
             } else {
                 const modTitles = {
                     personnel: 'ဝန်ထမ်းအမည်စာရင်း (Name List)',
+                    dependents: 'ရဲမေ-မှီခိုသူ (ဇနီး-သား/သမီးများစာရင်း)',
                     duty: 'လုံခြုံရေးတာဝန်',
                     armory: 'ကြီးကြပ်/ကန့်သတ်ပစ္စည်း',
                     prod: 'ထုတ်လုပ်မှုစာရင်းရှင်းတမ်း'
@@ -7552,10 +7960,17 @@ function doGet(e) {
                 .map(c => ({ key: c.key, label: String(c.label || '').trim() }))
                 .filter(c => c.label);
 
-            tableColumnConfig[modKey] = { customColumns, labelOverrides, hiddenColumns };
+            const targetVersion = DEFAULT_TABLE_COLUMN_CONFIG[modKey]?.defaultsVersion || 0;
+            tableColumnConfig[modKey] = {
+                customColumns,
+                labelOverrides,
+                hiddenColumns,
+                ...(targetVersion > 0 ? { defaultsVersion: targetVersion } : {})
+            };
             saveSystemState();
             closeColumnConfigModal();
             if (modKey === 'personnel') renderCivilianNameListMaster();
+            else if (modKey === 'dependents') renderDependents();
             else if (modKey === 'duty') renderSecurityDuty();
             else if (modKey === 'armory') renderArmory();
             else if (modKey === 'prod') renderProdStatement();
@@ -8193,6 +8608,20 @@ function doGet(e) {
             sheets['ကြီးကြပ်ကန့်သတ်ပစ္စည်း'] = { headers: armoryHeaders, rows: armoryRows };
             sheetOrder.push('ကြီးကြပ်ကန့်သတ်ပစ္စည်း');
 
+            // Dependents (ရဲမေ-မှီခိုသူ - respects dynamic column config!)
+            const depCols = getEffectiveModuleColumns('dependents');
+            const depHeaders = ['စဉ်', ...depCols.visibleBuiltins.map(c => c.displayLabel), ...depCols.customColumns.map(c => c.label)];
+            const depRows = (dependentsData || []).map((item, idx) => {
+                const v = getDependentDisplayValues(item);
+                return [
+                    idx + 1,
+                    ...depCols.visibleBuiltins.map(c => v[c.key] ?? ''),
+                    ...depCols.customColumns.map(c => (item.customFields && item.customFields[c.key]) ? item.customFields[c.key] : '')
+                ];
+            });
+            sheets['ရဲမေ-မှီခိုသူ'] = { headers: depHeaders, rows: depRows };
+            sheetOrder.push('ရဲမေ-မှီခိုသူ');
+
             // Production Statement (respects dynamic column config!)
             const prodCols = getEffectiveModuleColumns('prod');
             const prodHeaders = ['Sr', ...prodCols.visibleBuiltins.map(c => c.displayLabel), ...prodCols.customColumns.map(c => c.label)];
@@ -8285,6 +8714,7 @@ function doGet(e) {
                     personnelData: slimPersonnel,
                     securityDutyData,
                     armoryData,
+                    dependentsData,
                     prodStatementData,
                     announcementData,
                     userRoles,
@@ -8792,6 +9222,44 @@ function doGet(e) {
                 }
             }
 
+            const depSheetRows = (Array.isArray(tables.Dependents) && tables.Dependents.length > 0)
+                ? tables.Dependents
+                : (Array.isArray(allSheets['ရဲမေ-မှီခိုသူ']?.rows) ? allSheets['ရဲမေ-မှီခိုသူ'].rows : null);
+            if (Array.isArray(depSheetRows) && depSheetRows.length > 0) {
+                const depCustomMap = syncSheetCustomCols('dependents', depSheetRows);
+                const prevDepList = Array.isArray(fullState.dependentsData) ? fullState.dependentsData : dependentsData;
+                if (!Array.isArray(fullState.dependentsData) || depCustomMap.size > 0) {
+                    fullState.dependentsData = depSheetRows.map((r, idx) => {
+                        const prev = prevDepList[idx] || {};
+                        const rankRaw = String(r['အဆင့်'] ?? prev.rankAbbr ?? '').trim();
+                        const deptRaw = String(r['ဌာနအမည်'] ?? prev.deptAbbr ?? '').trim();
+                        return {
+                            ...prev,
+                            id: String(r['ကိုယ်ပိုင်အမှတ်'] ?? prev.id ?? '').trim(),
+                            rankAbbr: getRankAbbr(rankRaw),
+                            rankFull: getRankFull(rankRaw),
+                            headName: String(r['အိမ်ဦးစီးအမည်'] ?? prev.headName ?? '').trim(),
+                            deptAbbr: getDeptAbbr(deptRaw),
+                            deptFull: getDeptFull(deptRaw),
+                            position: String(r['ရာထူး'] ?? prev.position ?? '').trim(),
+                            headGender: String(r['အိမ်ဦးစီး-လိင်'] ?? prev.headGender ?? '').trim(),
+                            staffType: String(r['ဝန်ထမ်းအမျိုးအစား'] ?? prev.staffType ?? '').trim(),
+                            relation: String(r['တော်စပ်ပုံ'] ?? prev.relation ?? '').trim(),
+                            memberName: String(r['မိသားစုဝင်-အမည်'] ?? prev.memberName ?? '').trim(),
+                            memberGender: String(r['မိသားစုဝင်-လိင်'] ?? prev.memberGender ?? '').trim(),
+                            dob: String(r['မွေးသက္ကရာဇ်'] ?? prev.dob ?? '').trim(),
+                            nrc: String(r['နိုင်ငံသားစိစစ်ရေးကတ်အမှတ်'] ?? prev.nrc ?? '').trim(),
+                            motherName: String(r['အမိအမည်'] ?? prev.motherName ?? '').trim(),
+                            address: String(r['နေရပ်လိပ်စာ'] ?? prev.address ?? '').trim(),
+                            race: String(r['လူမျိုး'] ?? prev.race ?? '').trim(),
+                            religion: String(r['ဘာသာ'] ?? prev.religion ?? '').trim(),
+                            remark: String(r['မှတ်ချက်'] ?? prev.remark ?? '').trim(),
+                            customFields: extractCustomFieldsFromRow(r, depCustomMap, prev.customFields)
+                        };
+                    });
+                }
+            }
+
             // Pull custom column additions for Armory & Prod if present in allSheets
             const armorySheetRows = Array.isArray(allSheets['ကြီးကြပ်ကန့်သတ်ပစ္စည်း']?.rows) ? allSheets['ကြီးကြပ်ကန့်သတ်ပစ္စည်း'].rows : null;
             if (armorySheetRows && armorySheetRows.length > 0) {
@@ -8818,7 +9286,7 @@ function doGet(e) {
             // Detect new or edited custom sheets created directly in Google Sheets!
             const builtInSheetNames = new Set([
                 '_AppSyncState', 'NameList_Master', 'တန်းစီပျက်ကွက်ချုပ်',
-                'လုံခြုံရေးတာဝန်', 'ကြီးကြပ်ကန့်သတ်ပစ္စည်း', 'ထုတ်လုပ်မှုရှင်းတမ်း',
+                'လုံခြုံရေးတာဝန်', 'ကြီးကြပ်ကန့်သတ်ပစ္စည်း', 'ရဲမေ-မှီခိုသူ', 'ထုတ်လုပ်မှုရှင်းတမ်း',
                 'Announcement', 'Users', 'အရာရှိစာရင်း', 'စစ်သည်စာရင်း',
                 'အမြဲတမ်းဝန်ထမ်းစာရင်း', 'အရပ်သားဝန်ထမ်းစာရင်း'
             ]);
@@ -9104,11 +9572,9 @@ function doGet(e) {
                     signupForm.classList.remove('hidden');
                     signupForm.style.display = '';
                 }
-                
-                const staffTypeSel = document.getElementById('signup-staff-type');
-                if (staffTypeSel && !staffTypeSel.value) staffTypeSel.value = 'အရာရှိ';
-                handleSignUpStaffTypeChange();
-                
+                if (document.getElementById('signup-staff-type')) {
+                    handleSignUpStaffTypeChange();
+                }
                 const signupDeptSel = document.getElementById('signup-dept');
                 if (signupDeptSel) {
                     signupDeptSel.innerHTML = DEPT_MAPPING.map((d, idx) => `<option value="${d.abbr}" ${idx === 0 ? 'selected' : ''}>${d.full} (${d.abbr})</option>`).join('') + `<option value="CUSTOM">Custom</option>`;
@@ -9413,109 +9879,143 @@ function doGet(e) {
         async function handleEmailLogin(e) {
             if (e && e.preventDefault) e.preventDefault();
             setAuthGatewayError('');
-            let emailVal = (document.getElementById('login-email')?.value || '').trim();
-            let emailLower = emailVal.toLowerCase();
-            if (emailLower === 'ppa45929@gmailcom') {
-                emailVal = 'ppa45929@gmail.com';
-                emailLower = 'ppa45929@gmail.com';
-            }
-            const passVal = (document.getElementById('login-password')?.value || '').trim();
-            const rememberMe = Boolean(document.getElementById('login-remember-me')?.checked);
-
-            if (!emailVal) {
-                const msg = 'အီးမေးလ် သို့မဟုတ် အကောင့်အမည် ဖြည့်သွင်းပေးပါ';
-                setAuthGatewayError(msg);
-                showToast(msg, 'error');
-                return;
-            }
-
-            const isAdminIdentifier = emailLower === 'admin' ||
-                                      emailLower === 'ppa45929' ||
-                                      emailLower === 'ppa45929@gmail.com' ||
-                                      emailLower.includes('ppa45929');
-
-            let matched = findMatchingLoginAccount(emailLower);
-
-            // If not found locally, check remote Firestore master snapshot once (for accounts created on other devices)
-            if (!matched && typeof getFirestoreMasterDocRef === 'function') {
-                const docRef = getFirestoreMasterDocRef();
-                if (docRef) {
-                    try {
-                        const snap = await docRef.get();
-                        const remoteData = snap && snap.exists ? snap.data() : null;
-                        if (remoteData && Array.isArray(remoteData.userData) && remoteData.userData.length) {
-                            applyRemoteFirestoreSnapshot(remoteData);
-                            matched = findMatchingLoginAccount(emailLower);
-                        }
-                    } catch (remoteErr) {}
+            const submitBtn = document.getElementById('auth-login-submit-btn');
+            if (submitBtn) submitBtn.disabled = true;
+            try {
+                let emailVal = (document.getElementById('login-email')?.value || '').trim();
+                let emailLower = emailVal.toLowerCase();
+                if (emailLower === 'ppa45929@gmailcom') {
+                    emailVal = 'ppa45929@gmail.com';
+                    emailLower = 'ppa45929@gmail.com';
                 }
-            }
+                const passVal = (document.getElementById('login-password')?.value || '').trim();
+                const rememberMe = Boolean(document.getElementById('login-remember-me')?.checked);
 
-            // If still not found locally and Firebase Auth is configured, try Firebase Email/Password sign-in
-            if (!matched && firebaseAuth && emailVal.includes('@') && passVal) {
-                try {
-                    const cred = await firebaseAuth.signInWithEmailAndPassword(emailVal, passVal);
-                    if (cred && cred.user) {
-                        const authEmail = (cred.user.email || emailVal).trim();
-                        matched = {
-                            name: cred.user.displayName || authEmail.split('@')[0],
-                            username: authEmail,
-                            serviceId: isAdminIdentifier ? 'ADM-01' : '',
-                            deptAbbr: 'ဌနခ',
-                            deptFull: 'စက်ရုံဌာနချုပ်',
-                            role: isAdminIdentifier ? 'Admin' : 'User1',
-                            status: 'Active',
-                            regDate: new Date().toISOString().split('T')[0],
-                            password: passVal,
-                            authProvider: 'firebase',
-                            firebaseUid: cred.user.uid
-                        };
-                        userData.push(matched);
-                        saveSystemState();
+                if (!emailVal) {
+                    const msg = 'အီးမေးလ် သို့မဟုတ် အကောင့်အမည် ဖြည့်သွင်းပေးပါ';
+                    setAuthGatewayError(msg);
+                    showToast(msg, 'error');
+                    document.getElementById('login-email')?.focus();
+                    return;
+                }
+
+                const isAdminIdentifier = emailLower === 'admin' ||
+                                          emailLower === 'ppa45929' ||
+                                          emailLower === 'ppa45929@gmail.com' ||
+                                          emailLower.includes('ppa45929');
+
+                let matched = findMatchingLoginAccount(emailLower);
+
+                // If not found locally (or local stored password misses on another device), check remote Firestore snapshot once
+                const shouldFetchRemote = (!matched || (matched.password && matched.password !== passVal) || (!matched.password && passVal))
+                    && navigator.onLine !== false
+                    && typeof getFirestoreMasterDocRef === 'function';
+                if (shouldFetchRemote) {
+                    const docRef = getFirestoreMasterDocRef();
+                    if (docRef) {
+                        try {
+                            const snap = await docRef.get();
+                            const remoteData = snap && snap.exists ? snap.data() : null;
+                            if (remoteData && Array.isArray(remoteData.userData) && remoteData.userData.length) {
+                                localStorage.removeItem('DI_LAST_APPLIED_REMOTE_TIME');
+                                applyRemoteFirestoreSnapshot(remoteData);
+                                matched = findMatchingLoginAccount(emailLower);
+                            }
+                        } catch (remoteErr) {}
                     }
-                } catch (fbErr) {}
-            }
+                }
 
-            if (!matched) {
-                const msg = 'ဤအကောင့်ဖြင့် မှတ်ပုံတင်ထားခြင်းမရှိပါ — Sign Up ဖြင့် အကောင့်သစ်ဖွင့်ပါ သို့မဟုတ် Continue with Google Account ကိုနှိပ်ပါ';
-                setAuthGatewayError(msg);
-                showToast(msg, 'error');
-                return;
-            }
-            if (matched.status === 'Suspended') {
-                const msg = 'ဤအကောင့်အား Admin မှ ယာယီပိတ်ထားပါသည် (Suspended)';
-                setAuthGatewayError(msg);
-                showToast(msg, 'error');
-                return;
-            }
-
-            const storedPass = (matched.password || '').trim();
-            const isMatchedAdmin = matched.role === 'Admin' || (matched.username || '').toLowerCase() === 'ppa45929@gmail.com';
-
-            if (storedPass && passVal && storedPass !== passVal) {
-                const isMasterPass = isMatchedAdmin && (passVal === 'admin' || passVal === '123456' || passVal === 'admin123' || passVal === 'password');
-                let firebaseVerified = false;
-                if (!isMasterPass && firebaseAuth && (matched.username || '').includes('@')) {
+                // If still not found locally and Firebase Auth is configured, try Firebase Email/Password sign-in
+                if (!matched && firebaseAuth && emailVal.includes('@') && passVal) {
                     try {
-                        const cred = await firebaseAuth.signInWithEmailAndPassword(matched.username, passVal);
+                        const cred = await firebaseAuth.signInWithEmailAndPassword(emailVal, passVal);
                         if (cred && cred.user) {
-                            firebaseVerified = true;
-                            matched.password = passVal;
-                            matched.firebaseUid = cred.user.uid;
+                            const authEmail = (cred.user.email || emailVal).trim();
+                            matched = {
+                                name: cred.user.displayName || authEmail.split('@')[0],
+                                username: authEmail,
+                                serviceId: isAdminIdentifier ? 'ADM-01' : '',
+                                deptAbbr: 'ဌနခ',
+                                deptFull: 'စက်ရုံဌာနချုပ်',
+                                role: isAdminIdentifier ? 'Admin' : 'User1',
+                                status: 'Active',
+                                regDate: new Date().toISOString().split('T')[0],
+                                password: passVal,
+                                authProvider: 'firebase',
+                                firebaseUid: cred.user.uid
+                            };
+                            userData.push(matched);
+                            saveSystemState();
                         }
                     } catch (fbErr) {}
                 }
-                if (!isMasterPass && !firebaseVerified) {
-                    const msg = 'စကားဝှက် (Password) မှားယွင်းနေပါသည်';
+
+                if (!matched) {
+                    const msg = 'ဤအကောင့်ဖြင့် မှတ်ပုံတင်ထားခြင်းမရှိပါ — Sign Up ဖြင့် အကောင့်သစ်ဖွင့်ပါ သို့မဟုတ် Continue with Google Account ကိုနှိပ်ပါ';
                     setAuthGatewayError(msg);
                     showToast(msg, 'error');
                     return;
                 }
-            }
+                if (matched.status === 'Suspended') {
+                    const msg = 'ဤအကောင့်အား Admin မှ ယာယီပိတ်ထားပါသည် (Suspended)';
+                    setAuthGatewayError(msg);
+                    showToast(msg, 'error');
+                    return;
+                }
 
-            saveRememberedLoginCredentials(emailVal, passVal, rememberMe);
-            applyUserSession(matched, true, matched.firebaseUid || '');
-            syncToFirebaseFirestore('login_sync', false);
+                const storedPass = (matched.password || '').trim();
+                const isMatchedAdmin = matched.role === 'Admin' || (matched.username || '').toLowerCase() === 'ppa45929@gmail.com';
+
+                if (storedPass && !passVal) {
+                    const msg = 'စကားဝှက် (Password) ဖြည့်သွင်းပေးပါ';
+                    setAuthGatewayError(msg);
+                    showToast(msg, 'error');
+                    document.getElementById('login-password')?.focus();
+                    return;
+                }
+
+                if (storedPass && storedPass !== passVal) {
+                    const isMasterPass = isMatchedAdmin && (passVal === 'admin' || passVal === '123456' || passVal === 'admin123' || passVal === 'password');
+                    let firebaseVerified = false;
+                    if (!isMasterPass && firebaseAuth && (matched.username || '').includes('@')) {
+                        try {
+                            const cred = await firebaseAuth.signInWithEmailAndPassword(matched.username, passVal);
+                            if (cred && cred.user) {
+                                firebaseVerified = true;
+                                matched.password = passVal;
+                                matched.firebaseUid = cred.user.uid;
+                            }
+                        } catch (fbErr) {}
+                    }
+                    if (!isMasterPass && !firebaseVerified) {
+                        const msg = 'စကားဝှက် (Password) မှားယွင်းနေပါသည်';
+                        setAuthGatewayError(msg);
+                        showToast(msg, 'error');
+                        document.getElementById('login-password')?.focus();
+                        return;
+                    }
+                } else if (!storedPass && passVal && firebaseAuth && (matched.username || '').includes('@') && matched.authProvider === 'firebase') {
+                    try {
+                        const cred = await firebaseAuth.signInWithEmailAndPassword(matched.username, passVal);
+                        if (cred && cred.user) {
+                            matched.password = passVal;
+                            matched.firebaseUid = cred.user.uid;
+                        }
+                    } catch (fbErr) {
+                        const msg = 'စကားဝှက် (Password) မှားယွင်းနေပါသည်';
+                        setAuthGatewayError(msg);
+                        showToast(msg, 'error');
+                        document.getElementById('login-password')?.focus();
+                        return;
+                    }
+                }
+
+                saveRememberedLoginCredentials(emailVal, passVal, rememberMe);
+                applyUserSession(matched, true, matched.firebaseUid || '');
+                syncToFirebaseFirestore('login_sync', false);
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
         }
 
         function handleAccountSignUp(e) {
@@ -9523,7 +10023,7 @@ function doGet(e) {
             setAuthGatewayError('');
             const nameVal = (document.getElementById('signup-name')?.value || '').trim();
             const serviceIdVal = (document.getElementById('signup-service-id')?.value || '').trim();
-            const rawStaffType = document.getElementById('signup-staff-type')?.value || 'အရာရှိ';
+            const rawStaffType = document.getElementById('signup-staff-type')?.value || '';
             const customStaffTypeVal = (document.getElementById('signup-staff-type-custom')?.value || '').trim();
             const staffTypeVal = rawStaffType === 'Custom' ? (customStaffTypeVal || 'Custom') : rawStaffType;
 
@@ -9533,7 +10033,7 @@ function doGet(e) {
             const rankAbbrVal = rawRankVal === 'CUSTOM' ? (customRankVal || 'Custom') : rawRankVal;
             const rankFullVal = rawRankVal === 'CUSTOM'
                 ? (customRankVal || 'Custom')
-                : (rankSel?.options[rankSel.selectedIndex]?.getAttribute('data-full') || rankAbbrVal || 'အရာရှိ');
+                : (rankSel?.options[rankSel.selectedIndex]?.getAttribute('data-full') || rankAbbrVal || '');
 
             const rawDeptSel = document.getElementById('signup-dept')?.value || 'ဌနခ';
             const customDeptVal = (document.getElementById('signup-dept-custom')?.value || '').trim();
@@ -9557,8 +10057,8 @@ function doGet(e) {
                 document.getElementById('signup-name')?.focus();
                 return;
             }
-            if (!emailVal) {
-                const msg = 'အီးမေးလ် သို့မဟုတ် အကောင့်အမည် ထည့်သွင်းပါ';
+            if (!emailVal || /\s/.test(emailVal) || (emailVal.includes('@') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal))) {
+                const msg = !emailVal ? 'အီးမေးလ် သို့မဟုတ် အကောင့်အမည် ထည့်သွင်းပါ' : 'မှန်ကန်သော Email / Account ပုံစံ ထည့်သွင်းပါ';
                 setAuthGatewayError(msg);
                 showToast(msg, 'error');
                 document.getElementById('signup-email')?.focus();
@@ -9585,7 +10085,12 @@ function doGet(e) {
                 const uId = (u.serviceId || '').trim().toLowerCase();
                 return uEmail === emailLower || (serviceIdVal && uId === serviceIdVal.toLowerCase());
             });
-            const existingUser = existingIdx >= 0 ? userData[existingIdx] : null;
+            if (existingIdx >= 0) {
+                const msg = 'ဤ Email / Account ဖြင့် မှတ်ပုံတင်ပြီးသား ဖြစ်နေပါသည် — Account Login မှ ဝင်ရောက်ပါ';
+                setAuthGatewayError(msg);
+                showToast(msg, 'error');
+                return;
+            }
 
             const deptFullVal = rawDeptSel === 'CUSTOM'
                 ? (customDeptVal || 'Custom')
@@ -9602,25 +10107,35 @@ function doGet(e) {
                 rankFull: rankFullVal,
                 deptAbbr: deptAbbrVal,
                 deptFull: deptFullVal,
-                role: existingUser ? (existingUser.role || selectedRole) : selectedRole,
+                role: selectedRole,
                 status: 'Active',
-                regDate: existingUser?.regDate || todayStr,
+                regDate: todayStr,
                 password: passVal,
                 authProvider: 'signup',
                 isCustomized: true
             };
 
-            if (existingIdx >= 0) {
-                userData[existingIdx] = Object.assign(existingUser, newUserRecord);
-                showToast('အကောင့်အချက်အလက်နှင့် စကားဝှက် အောင်မြင်စွာ ပြင်ဆင်ပြီး ဝင်ရောက်ပါပြီ', 'success');
-            } else {
-                userData.push(newUserRecord);
-                showToast('အကောင့်အသစ် အောင်မြင်စွာ ဖွင့်ပြီးပါပြီ', 'success');
-            }
+            userData.push(newUserRecord);
+            showToast('အကောင့်အသစ် အောင်မြင်စွာ ဖွင့်ပြီးပါပြီ', 'success');
             saveRememberedLoginCredentials(emailVal, passVal, true);
             saveSystemState();
             syncToFirebaseFirestore(`user_signup:${emailLower}`);
             applyUserSession(newUserRecord, true);
+
+            if (firebaseAuth && navigator.onLine !== false && emailVal.includes('@') && passVal.length >= 6) {
+                firebaseAuth.createUserWithEmailAndPassword(emailVal, passVal)
+                    .then(cred => {
+                        if (cred && cred.user) {
+                            newUserRecord.firebaseUid = cred.user.uid;
+                            if (currentSessionUser && (currentSessionUser.username || '').toLowerCase() === emailLower) {
+                                currentSessionUser.firebaseUid = cred.user.uid;
+                                localStorage.setItem(ACTIVE_AUTH_SESSION_KEY, JSON.stringify(currentSessionUser));
+                            }
+                            saveSystemState();
+                        }
+                    })
+                    .catch(() => {});
+            }
         }
 
         async function handleGoogleSignIn() {
@@ -9729,6 +10244,13 @@ function doGet(e) {
             if (!emailVal.includes('@')) {
                 emailVal = emailVal + '@gmail.com';
             }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+                const msg = 'မှန်ကန်သော Google Email လိပ်စာ ထည့်သွင်းပေးပါ';
+                setAuthGatewayError(msg);
+                showToast(msg, 'error');
+                input?.focus();
+                return;
+            }
             const displayName = emailVal.split('@')[0];
             completeGoogleSession(emailVal, displayName);
         }
@@ -9810,7 +10332,17 @@ function doGet(e) {
             const emailInput = document.getElementById('login-email');
             const passInput = document.getElementById('login-password');
             if (emailInput) emailInput.value = '';
-            if (passInput) passInput.value = '';
+            if (passInput) {
+                passInput.value = '';
+                passInput.type = 'password';
+            }
+            ['signup-name', 'signup-email', 'signup-password', 'signup-password-confirm'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.value = '';
+                if (id.includes('password')) el.type = 'password';
+            });
+            document.getElementById('google-chooser-box')?.classList.add('hidden');
             switchAuthMode('login');
             showToast('စနစ်မှ အကောင့်ထွက်ခွာပြီးပါပြီ (Logged Out)', 'info');
         }
@@ -11797,6 +12329,178 @@ function doGet(e) {
             updateDashboardWeaponCards();
         }
 
+        function renderDashboardDependentsChart() {
+            const deptSelect = document.getElementById('dashboard-dependents-dept-filter');
+            const totalBadge = document.getElementById('dashboard-dependents-total-badge');
+            const overviewEl = document.getElementById('dashboard-dependents-overview-banner');
+            const donutEl = document.getElementById('dashboard-dependents-donut-chart');
+            const deptBarsEl = document.getElementById('dashboard-dependents-dept-bars');
+            const posBarsEl = document.getElementById('dashboard-dependents-pos-bars');
+            const tableWrapEl = document.getElementById('dashboard-dependents-summary-table-wrap');
+            if (!overviewEl || !donutEl) return;
+
+            const allRows = Array.isArray(dependentsData) ? dependentsData : [];
+            const allDeptAbbrs = [...new Set([
+                ...(DEPT_MAPPING || []).map(d => d.abbr).filter(Boolean),
+                ...allRows.map(r => getDeptAbbr(r?.deptAbbr || r?.deptFull || '')).filter(Boolean)
+            ])];
+
+            if (deptSelect) {
+                const prevVal = deptSelect.value || 'ALL';
+                deptSelect.innerHTML = `<option value="ALL">ဌာနအားလုံး (${toMyanmarNumerals(allDeptAbbrs.length)} ဌာန)</option>` +
+                    allDeptAbbrs.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+                deptSelect.value = (prevVal === 'ALL' || allDeptAbbrs.includes(prevVal)) ? prevVal : 'ALL';
+            }
+
+            const selectedDept = deptSelect ? deptSelect.value : 'ALL';
+            const rows = selectedDept === 'ALL'
+                ? allRows
+                : allRows.filter(r => getDeptAbbr(r?.deptAbbr || r?.deptFull || '') === selectedDept || String(r?.deptFull || '').trim() === selectedDept);
+
+            const classifyRelation = (relRaw) => {
+                const rel = String(relRaw || '').trim();
+                if (/ဇနီး|ရဲမေ/.test(rel)) return 'wife';
+                if (rel === 'သား') return 'son';
+                if (rel === 'သမီး') return 'daughter';
+                return 'other';
+            };
+
+            const total = rows.length;
+            const wifeCnt = rows.filter(r => classifyRelation(r?.relation) === 'wife').length;
+            const sonCnt = rows.filter(r => classifyRelation(r?.relation) === 'son').length;
+            const daughterCnt = rows.filter(r => classifyRelation(r?.relation) === 'daughter').length;
+            const otherCnt = Math.max(0, total - wifeCnt - sonCnt - daughterCnt);
+            const pct = (part, whole) => whole > 0 ? Math.round((part / whole) * 1000) / 10 : 0;
+
+            if (totalBadge) {
+                totalBadge.textContent = `စုစုပေါင်း - ${toMyanmarNumerals(total)} ဦး`;
+            }
+
+            overviewEl.innerHTML = `
+                <div onclick="switchTab('dependents')" class="compact-stat-card bg-blue-50/90 dark:bg-slate-700/60 border border-blue-200 dark:border-slate-600 flex flex-wrap justify-between items-center gap-1 cursor-pointer">
+                    <span class="compact-stat-label text-slate-700 dark:text-slate-200">စုစုပေါင်းမှီခိုသူ</span>
+                    <span class="compact-stat-value text-blue-700 dark:text-blue-300 font-bold">${toMyanmarNumerals(total)} ဦး (${toMyanmarNumerals(total > 0 ? 100 : 0)}%)</span>
+                </div>
+                <div onclick="switchTab('dependents')" class="compact-stat-card bg-indigo-50/90 dark:bg-slate-700/60 border border-indigo-200 dark:border-slate-600 flex flex-wrap justify-between items-center gap-1 cursor-pointer">
+                    <span class="compact-stat-label text-slate-700 dark:text-slate-200">ရဲမေ (ဇနီး)</span>
+                    <span class="compact-stat-value text-indigo-700 dark:text-indigo-300 font-bold">${toMyanmarNumerals(wifeCnt)} ဦး (${toMyanmarNumerals(pct(wifeCnt, total))}%)</span>
+                </div>
+                <div onclick="switchTab('dependents')" class="compact-stat-card bg-emerald-50/90 dark:bg-slate-700/60 border border-emerald-200 dark:border-slate-600 flex flex-wrap justify-between items-center gap-1 cursor-pointer">
+                    <span class="compact-stat-label text-slate-700 dark:text-slate-200">သား</span>
+                    <span class="compact-stat-value text-emerald-700 dark:text-emerald-300 font-bold">${toMyanmarNumerals(sonCnt)} ဦး (${toMyanmarNumerals(pct(sonCnt, total))}%)</span>
+                </div>
+                <div onclick="switchTab('dependents')" class="compact-stat-card bg-rose-50/90 dark:bg-slate-700/60 border border-rose-200 dark:border-slate-600 flex flex-wrap justify-between items-center gap-1 cursor-pointer">
+                    <span class="compact-stat-label text-slate-700 dark:text-slate-200">သမီး</span>
+                    <span class="compact-stat-value text-rose-700 dark:text-rose-300 font-bold">${toMyanmarNumerals(daughterCnt)} ဦး (${toMyanmarNumerals(pct(daughterCnt, total))}%)</span>
+                </div>
+            `;
+
+            const segments = [
+                { label: 'ရဲမေ (ဇနီး)', value: wifeCnt, color: '#4f46e5' },
+                { label: 'သား', value: sonCnt, color: '#10b981' },
+                { label: 'သမီး', value: daughterCnt, color: '#f43f5e' },
+                ...(otherCnt > 0 ? [{ label: 'အခြားမှီခိုသူ', value: otherCnt, color: '#f59e0b' }] : [])
+            ];
+            donutEl.innerHTML = buildDonutChartHtml(segments, total, 'စုစုပေါင်း');
+
+            // Department Breakdown Bars & Summary Rows
+            const deptGroups = (selectedDept === 'ALL' ? allDeptAbbrs : [selectedDept]).map(dept => {
+                const dRows = rows.filter(r => getDeptAbbr(r?.deptAbbr || r?.deptFull || '') === dept || String(r?.deptFull || '').trim() === dept);
+                const dWife = dRows.filter(r => classifyRelation(r?.relation) === 'wife').length;
+                const dSon = dRows.filter(r => classifyRelation(r?.relation) === 'son').length;
+                const dDaughter = dRows.filter(r => classifyRelation(r?.relation) === 'daughter').length;
+                const dOther = Math.max(0, dRows.length - dWife - dSon - dDaughter);
+                const dPct = pct(dRows.length, total);
+                return { dept, wife: dWife, son: dSon, daughter: dDaughter, other: dOther, total: dRows.length, pct: dPct };
+            });
+
+            if (deptBarsEl) {
+                const barPalette = ['#2563eb', '#4f46e5', '#059669', '#d97706', '#dc2626'];
+                deptBarsEl.innerHTML = deptGroups.length ? deptGroups.map((g, idx) => `
+                    <div class="space-y-1 text-xs">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="font-bold text-slate-800 dark:text-slate-100">${escapeHtml(g.dept)}</span>
+                            <span class="text-slate-700 dark:text-slate-200 font-semibold">${toMyanmarNumerals(g.total)} ဦး (${toMyanmarNumerals(g.pct)}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-600 overflow-hidden">
+                            <div class="h-full rounded-full transition-all" style="width:${Math.min(100, Math.max(0, g.pct))}%;background:${barPalette[idx % barPalette.length]};"></div>
+                        </div>
+                    </div>
+                `).join('') : `<div class="py-4 text-center text-slate-400 text-xs">အချက်အလက် မရှိသေးပါ</div>`;
+            }
+
+            if (posBarsEl) {
+                const posNames = [...new Set([
+                    ...(DEFAULT_POSITION_DEFINITIONS || []),
+                    ...(POSITION_DEFINITIONS || []),
+                    ...rows.map(r => String(r?.position || '').trim()).filter(Boolean)
+                ])];
+                const posPalette = ['#f59e0b', '#10b981', '#2563eb', '#8b5cf6', '#ec4899'];
+                const posGroups = posNames.map(pos => {
+                    const cnt = rows.filter(r => String(r?.position || '').trim() === pos).length;
+                    return { pos, cnt, pct: pct(cnt, total) };
+                }).filter((g, idx) => g.cnt > 0 || idx < 4);
+
+                posBarsEl.innerHTML = posGroups.length ? posGroups.map((g, idx) => `
+                    <div class="space-y-1 text-xs">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="font-bold text-slate-800 dark:text-slate-100">${escapeHtml(g.pos)}</span>
+                            <span class="text-slate-700 dark:text-slate-200 font-semibold">${toMyanmarNumerals(g.cnt)} ဦး (${toMyanmarNumerals(g.pct)}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-600 overflow-hidden">
+                            <div class="h-full rounded-full transition-all" style="width:${Math.min(100, Math.max(0, g.pct))}%;background:${posPalette[idx % posPalette.length]};"></div>
+                        </div>
+                    </div>
+                `).join('') : `<div class="py-4 text-center text-slate-400 text-xs">အချက်အလက် မရှိသေးပါ</div>`;
+            }
+
+            if (tableWrapEl) {
+                if (total === 0) {
+                    tableWrapEl.innerHTML = `<div class="py-4 text-center text-slate-400 text-xs">ရဲမေ-မှီခိုသူ (ဇနီး-သား/သမီးများစာရင်း) အချက်အလက် မရှိသေးပါ</div>`;
+                } else {
+                    tableWrapEl.innerHTML = `
+                        <table class="w-full text-left text-xs whitespace-nowrap">
+                            <thead class="bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-600">
+                                <tr>
+                                    <th class="px-3 py-2 text-left">ဌာနအမည်</th>
+                                    <th class="px-3 py-2 text-center">ရဲမေ (ဇနီး)</th>
+                                    <th class="px-3 py-2 text-center">သား</th>
+                                    <th class="px-3 py-2 text-center">သမီး</th>
+                                    <th class="px-3 py-2 text-center">အခြား</th>
+                                    <th class="px-3 py-2 text-center">စုစုပေါင်း</th>
+                                    <th class="px-3 py-2 text-center">ရာခိုင်နှုန်း (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 dark:divide-slate-700">
+                                ${deptGroups.map(g => `
+                                    <tr onclick="switchTab('dependents')" class="hover:bg-blue-50/50 dark:hover:bg-slate-700/50 cursor-pointer text-slate-800 dark:text-slate-200">
+                                        <td class="px-3 py-2 font-bold">${escapeHtml(g.dept)}</td>
+                                        <td class="px-3 py-2 text-center">${toMyanmarNumerals(g.wife)} (${toMyanmarNumerals(pct(g.wife, g.total))}%)</td>
+                                        <td class="px-3 py-2 text-center">${toMyanmarNumerals(g.son)} (${toMyanmarNumerals(pct(g.son, g.total))}%)</td>
+                                        <td class="px-3 py-2 text-center">${toMyanmarNumerals(g.daughter)} (${toMyanmarNumerals(pct(g.daughter, g.total))}%)</td>
+                                        <td class="px-3 py-2 text-center">${toMyanmarNumerals(g.other)} (${toMyanmarNumerals(pct(g.other, g.total))}%)</td>
+                                        <td class="px-3 py-2 text-center font-bold">${toMyanmarNumerals(g.total)} ဦး</td>
+                                        <td class="px-3 py-2 text-center font-bold text-blue-700 dark:text-blue-300">${toMyanmarNumerals(g.pct)}%</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                            <tfoot class="bg-slate-100 dark:bg-slate-700/80 font-bold border-t border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white">
+                                <tr>
+                                    <td class="px-3 py-2">စုစုပေါင်း</td>
+                                    <td class="px-3 py-2 text-center">${toMyanmarNumerals(wifeCnt)} (${toMyanmarNumerals(pct(wifeCnt, total))}%)</td>
+                                    <td class="px-3 py-2 text-center">${toMyanmarNumerals(sonCnt)} (${toMyanmarNumerals(pct(sonCnt, total))}%)</td>
+                                    <td class="px-3 py-2 text-center">${toMyanmarNumerals(daughterCnt)} (${toMyanmarNumerals(pct(daughterCnt, total))}%)</td>
+                                    <td class="px-3 py-2 text-center">${toMyanmarNumerals(otherCnt)} (${toMyanmarNumerals(pct(otherCnt, total))}%)</td>
+                                    <td class="px-3 py-2 text-center">${toMyanmarNumerals(total)} ဦး</td>
+                                    <td class="px-3 py-2 text-center text-blue-700 dark:text-blue-300">${toMyanmarNumerals(total > 0 ? 100 : 0)}%</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    `;
+                }
+            }
+        }
+
         function renderDashboardProdChart() {
             const fySelect = document.getElementById('dashboard-prod-fy-filter');
             const totalBadge = document.getElementById('dashboard-prod-total-badge');
@@ -11965,6 +12669,7 @@ function doGet(e) {
         renderDashboardView = function() {
             origRenderDashboardView();
             updateDashboardWeaponLineChart();
+            renderDashboardDependentsChart();
             renderDashboardProdChart();
         };
 
@@ -15084,708 +15789,3 @@ function doGet(e) {
                 RANK_DEFINITIONS[currentRankCategory] = [];
             }
             RANK_DEFINITIONS[currentRankCategory].push({ full: "အဆင့်အသစ်", abbr: "အတိုကောက်" });
-            editingRankIndex = RANK_DEFINITIONS[currentRankCategory].length - 1;
-            saveSystemState();
-            showRankCategory(currentRankCategory);
-        }
-
-        function editRankItem(idx) {
-            editingRankIndex = idx;
-            showRankCategory(currentRankCategory);
-        }
-
-        function saveRankItem(idx) {
-            const fullInput = document.getElementById('edit-rank-full');
-            const abbrInput = document.getElementById('edit-rank-abbr');
-            if (fullInput && abbrInput && RANK_DEFINITIONS[currentRankCategory]) {
-                RANK_DEFINITIONS[currentRankCategory][idx] = {
-                    full: fullInput.value.trim() || RANK_DEFINITIONS[currentRankCategory][idx].full,
-                    abbr: abbrInput.value.trim() || RANK_DEFINITIONS[currentRankCategory][idx].abbr
-                };
-                saveSystemState();
-                showToast('အဆင့်သတ်မှတ်ချက် မွမ်းမံပြီးပါပြီ', 'success');
-            }
-            editingRankIndex = -1;
-            showRankCategory(currentRankCategory);
-        }
-
-        function deleteRankItem(idx) {
-            if (RANK_DEFINITIONS[currentRankCategory]) {
-                RANK_DEFINITIONS[currentRankCategory].splice(idx, 1);
-                saveSystemState();
-                showToast('အဆင့်အား ဖျက်ကွက်ပြီးပါပြီ', 'error');
-            }
-            editingRankIndex = -1;
-            showRankCategory(currentRankCategory);
-        }
-
-        function cancelRankItem() {
-            editingRankIndex = -1;
-            showRankCategory(currentRankCategory);
-        }
-
-        function renderPositionDefinitions() {
-            const container = document.getElementById('position-definitions-list');
-            if (!container) return;
-            container.replaceChildren();
-
-            POSITION_DEFINITIONS.forEach((position, index) => {
-                const row = document.createElement('div');
-                row.className = 'flex flex-wrap justify-between items-center gap-2 bg-white dark:bg-slate-800 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 text-xs';
-
-                if (editingPositionIndex === index) {
-                    const input = document.createElement('input');
-                    input.type = 'text';
-                    input.value = position;
-                    input.placeholder = 'ရာထူးအမည်';
-                    input.className = 'flex-1 min-w-[120px] bg-slate-100 dark:bg-slate-700 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 outline-none';
-
-                    const actions = document.createElement('div');
-                    actions.className = 'flex gap-1.5';
-                    const saveButton = document.createElement('button');
-                    saveButton.type = 'button';
-                    saveButton.className = 'px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg';
-                    saveButton.textContent = 'သိမ်းဆည်းရန်';
-                    saveButton.addEventListener('click', () => savePositionItem(index, input.value));
-                    const cancelButton = document.createElement('button');
-                    cancelButton.type = 'button';
-                    cancelButton.className = 'px-2.5 py-1.5 bg-slate-500 hover:bg-slate-600 text-white rounded-lg';
-                    cancelButton.textContent = 'Cancel';
-                    cancelButton.addEventListener('click', cancelPositionItem);
-                    actions.append(saveButton, cancelButton);
-                    row.append(input, actions);
-                } else {
-                    const label = document.createElement('span');
-                    label.className = 'min-w-0 flex-1 font-semibold text-slate-800 dark:text-slate-200';
-                    label.textContent = position;
-
-                    const actions = document.createElement('div');
-                    actions.className = 'flex gap-1.5 flex-shrink-0';
-                    const editButton = document.createElement('button');
-                    editButton.type = 'button';
-                    editButton.title = 'Edit';
-                    editButton.className = 'p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center';
-                    editButton.innerHTML = SETTING_EDIT_ICON_SVG;
-                    editButton.addEventListener('click', () => editPositionItem(index));
-                    const deleteButton = document.createElement('button');
-                    deleteButton.type = 'button';
-                    deleteButton.title = 'Delete';
-                    deleteButton.className = 'p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center';
-                    deleteButton.innerHTML = SETTING_DELETE_ICON_SVG;
-                    deleteButton.addEventListener('click', () => deletePositionItem(index));
-                    actions.append(editButton, deleteButton);
-                    row.append(label, actions);
-                }
-
-                container.appendChild(row);
-            });
-        }
-
-        function addPositionItem() {
-            if (!guardWritePermission()) return;
-            POSITION_DEFINITIONS.push('ရာထူးအသစ်');
-            editingPositionIndex = POSITION_DEFINITIONS.length - 1;
-            saveSystemState();
-            renderPositionDefinitions();
-            populateCivilianMasterFilters();
-            renderDashboardView();
-        }
-
-        function editPositionItem(index) {
-            if (!guardWritePermission()) return;
-            editingPositionIndex = index;
-            renderPositionDefinitions();
-        }
-
-        function savePositionItem(index, value) {
-            if (!guardWritePermission()) return;
-            const position = String(value ?? '').trim();
-            if (!position) {
-                showToast('ရာထူးအမည် ဖြည့်သွင်းပါ', 'error');
-                return;
-            }
-            if (index < 0 || index >= POSITION_DEFINITIONS.length) return;
-
-            POSITION_DEFINITIONS[index] = position;
-            editingPositionIndex = -1;
-            saveSystemState();
-            showToast('ရာထူးသတ်မှတ်ချက် မွမ်းမံပြီးပါပြီ', 'success');
-            renderPositionDefinitions();
-            populateCivilianMasterFilters();
-            renderDashboardView();
-        }
-
-        function deletePositionItem(index) {
-            if (!guardWritePermission()) return;
-            if (index < 0 || index >= POSITION_DEFINITIONS.length) return;
-
-            POSITION_DEFINITIONS.splice(index, 1);
-            editingPositionIndex = -1;
-            saveSystemState();
-            showToast('ရာထူးသတ်မှတ်ချက် ဖျက်ပြီးပါပြီ', 'error');
-            renderPositionDefinitions();
-            populateCivilianMasterFilters();
-            renderDashboardView();
-        }
-
-        function cancelPositionItem() {
-            editingPositionIndex = -1;
-            renderPositionDefinitions();
-        }
-
-        // --- PROD; STATEMENT CRUD, CALCULATIONS & RENDER ---
-        const PROD_MONTH_KEYS = ['apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec', 'jan', 'feb', 'mar'];
-        const PROD_DESC_PRESETS = ['GSD', 'Issue', 'Prod;'];
-        let currentProdFormMonths = { apr: 0, may: 0, jun: 0, jul: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0, jan: 0, feb: 0, mar: 0 };
-
-        function formatProdNum(num) {
-            const val = Number(num) || 0;
-            return val.toLocaleString('en-US', { maximumFractionDigits: 2 });
-        }
-
-        function updateProdYearLabels() {
-            const debtYr = document.getElementById('pr-in-debt-year')?.value.trim() || '';
-            const planYr = document.getElementById('pr-in-plan-year')?.value.trim() || '';
-
-            const subDebtLbl = document.getElementById('pr-sub-debt-label');
-            const subPlanLbl = document.getElementById('pr-sub-plan-label');
-            const thDebt = document.getElementById('pr-th-debt');
-            const thPlan = document.getElementById('pr-th-plan');
-
-            if (subDebtLbl) subDebtLbl.textContent = debtYr ? `${debtYr} Debt` : 'Debt';
-            if (subPlanLbl) subPlanLbl.textContent = planYr ? `${planYr} Plan` : 'Plan';
-            if (thDebt) thDebt.textContent = 'Debt';
-            if (thPlan) thPlan.textContent = 'Plan';
-        }
-
-        function handleProdDescChange() {
-            const descSel = document.getElementById('pr-in-desc');
-            const customInput = document.getElementById('pr-in-desc-custom');
-            if (!descSel || !customInput) return;
-
-            if (descSel.value === 'Custom') {
-                customInput.classList.remove('hidden');
-                customInput.focus();
-            } else {
-                customInput.classList.add('hidden');
-                customInput.value = '';
-            }
-        }
-
-        function onProdMonthSelectorChange() {
-            const selMonth = document.getElementById('pr-month-selector')?.value || 'apr';
-            const quickInput = document.getElementById('pr-month-quick-val');
-            if (quickInput) {
-                const val = currentProdFormMonths[selMonth];
-                quickInput.value = val ? val : '';
-            }
-        }
-
-        function onProdMonthQuickInput() {
-            const selMonth = document.getElementById('pr-month-selector')?.value || 'apr';
-            const rawVal = document.getElementById('pr-month-quick-val')?.value;
-            currentProdFormMonths[selMonth] = parseFloat(rawVal) || 0;
-            recalcProdFormTotals();
-        }
-
-        function recalcProdFormTotals() {
-            const debt = parseFloat(document.getElementById('pr-in-debt')?.value) || 0;
-            const plan = parseFloat(document.getElementById('pr-in-plan')?.value) || 0;
-            const totalPlan = debt + plan;
-            const totalPlanEl = document.getElementById('pr-in-totalplan');
-            if (totalPlanEl) totalPlanEl.value = totalPlan;
-
-            let monthlySum = 0;
-            const activeChips = [];
-            PROD_MONTH_KEYS.forEach(m => {
-                const val = parseFloat(currentProdFormMonths[m]) || 0;
-                monthlySum += val;
-                if (val > 0) {
-                    const label = m.charAt(0).toUpperCase() + m.slice(1);
-                    activeChips.push(`${label}: ${formatProdNum(val)}`);
-                }
-            });
-            const totalEl = document.getElementById('pr-in-total');
-            if (totalEl) totalEl.value = monthlySum;
-
-            const summaryEl = document.getElementById('pr-entered-months-summary');
-            if (summaryEl) {
-                summaryEl.textContent = activeChips.length > 0 ? `(${activeChips.join(', ')})` : '';
-            }
-
-            const balance = totalPlan - monthlySum;
-            const hintEl = document.getElementById('pr-in-balance-hint');
-            if (hintEl) {
-                hintEl.textContent = `လက်ကျန် (Balance): ${formatProdNum(balance)}`;
-            }
-        }
-
-        function initInlineProdControls() {
-            const fyFilterSel = document.getElementById('prod-filter-fy');
-            const descFilterSel = document.getElementById('prod-filter-desc');
-            const nomFilterSel = document.getElementById('prod-filter-nom');
-
-            if (fyFilterSel) {
-                const curFy = fyFilterSel.value || 'ALL';
-                const uniqueFys = [...new Set(['2025-2026', '2026-2027', '2027-2028', ...prodStatementData.map(p => p.financialYears).filter(Boolean)])];
-                fyFilterSel.innerHTML = `<option value="ALL">By Financial_Years</option>` + uniqueFys.map(fy => `<option value="${fy}">${fy}</option>`).join('');
-                fyFilterSel.value = curFy;
-            }
-
-            if (descFilterSel) {
-                const curDesc = descFilterSel.value || 'ALL';
-                const uniqueDescs = [...new Set([...PROD_DESC_PRESETS, ...prodStatementData.map(p => p.description).filter(Boolean)])];
-                descFilterSel.innerHTML = `<option value="ALL">By Description</option>` + uniqueDescs.map(d => `<option value="${d}">${d}</option>`).join('');
-                descFilterSel.value = curDesc;
-            }
-
-            if (nomFilterSel) {
-                const curNom = nomFilterSel.value || 'ALL';
-                const uniqueNoms = [...new Set(prodStatementData.map(p => p.nomenclature).filter(Boolean))];
-                nomFilterSel.innerHTML = `<option value="ALL">By Nomenclature</option>` + uniqueNoms.map(n => `<option value="${n}">${n}</option>`).join('');
-                nomFilterSel.value = curNom;
-            }
-
-            updateProdYearLabels();
-            onProdMonthSelectorChange();
-            recalcProdFormTotals();
-        }
-
-        function updateProdSummaryBoxes(list = prodStatementData) {
-            const totalItems = list.length;
-            const sumDebt = list.reduce((acc, item) => acc + (Number(item.debt2526) || 0), 0);
-            const sumPlan = list.reduce((acc, item) => acc + (Number(item.plan2627) || 0), 0);
-            const sumTotalPlan = list.reduce((acc, item) => acc + (Number(item.totalPlan) || 0), 0);
-            const sumTotal = list.reduce((acc, item) => acc + (Number(item.total) || 0), 0);
-
-            const elItems = document.getElementById('pr-sub-items');
-            const elDebt = document.getElementById('pr-sub-debt');
-            const elPlan = document.getElementById('pr-sub-plan');
-            const elTotPlan = document.getElementById('pr-sub-totalplan');
-            const elAch = document.getElementById('pr-sub-achieved');
-
-            if (elItems) elItems.textContent = String(totalItems);
-            if (elDebt) elDebt.textContent = formatProdNum(sumDebt);
-            if (elPlan) elPlan.textContent = formatProdNum(sumPlan);
-            if (elTotPlan) elTotPlan.textContent = formatProdNum(sumTotalPlan);
-            if (elAch) elAch.textContent = formatProdNum(sumTotal);
-        }
-
-        function readProdFormPayload() {
-            const nomenclature = document.getElementById('pr-in-nomenclature').value.trim();
-            const au = document.getElementById('pr-in-au').value.trim() || 'Nos';
-            const debtYear = document.getElementById('pr-in-debt-year')?.value.trim() || '';
-            const debt2526 = parseFloat(document.getElementById('pr-in-debt').value) || 0;
-            const planYear = document.getElementById('pr-in-plan-year')?.value.trim() || '';
-            const plan2627 = parseFloat(document.getElementById('pr-in-plan').value) || 0;
-            const totalPlan = debt2526 + plan2627;
-
-            const descSelVal = document.getElementById('pr-in-desc').value;
-            const descCustomVal = document.getElementById('pr-in-desc-custom').value.trim();
-            const description = descSelVal === 'Custom' ? (descCustomVal || 'Custom') : descSelVal;
-
-            const financialYears = document.getElementById('pr-in-fy').value.trim() || '2026-2027';
-            const remark = document.getElementById('pr-in-remark').value.trim();
-
-            const monthsObj = {};
-            let total = 0;
-            PROD_MONTH_KEYS.forEach(m => {
-                const val = parseFloat(currentProdFormMonths[m]) || 0;
-                monthsObj[m] = val;
-                total += val;
-            });
-
-            const editIdx = Number.parseInt(document.getElementById('pr-inline-index')?.value, 10);
-            const existingCustom = (editIdx >= 0 && prodStatementData[editIdx]?.customFields) ? prodStatementData[editIdx].customFields : {};
-
-            return {
-                nomenclature,
-                au,
-                debtYear,
-                debt2526,
-                planYear,
-                plan2627,
-                totalPlan,
-                description,
-                ...monthsObj,
-                total,
-                remark,
-                financialYears,
-                customFields: readModuleCustomFormInputs('prod', 'prod-custom-fields-container', existingCustom)
-            };
-        }
-
-        function toggleProdFormPanel(forceOpen) {
-            const body = document.getElementById('pr-collapsible-form-body');
-            if (!body) return;
-            const willOpen = typeof forceOpen === 'boolean' ? forceOpen : body.classList.contains('hidden');
-            body.classList.toggle('hidden', !willOpen);
-        }
-
-        function openProdForm(index = -1) {
-            if (!guardWritePermission()) return;
-            initInlineProdControls();
-            if (index >= 0) {
-                selectProdForInlineEdit(index);
-                return;
-            }
-            inlineClearProd(false);
-            renderModuleCustomFormInputs('prod', 'prod-custom-fields-container', {});
-            document.getElementById('pr-inline-index').value = -1;
-            const title = document.getElementById('pr-form-title');
-            if (title) title.textContent = 'ထုတ်လုပ်မှုစာရင်းရှင်းတမ်း အသစ်ထည့်ရန်';
-            toggleProdFormPanel(true);
-        }
-
-        function closeProdFormModal() {
-            toggleProdFormPanel(false);
-        }
-
-        function saveProdForm() {
-            const index = Number.parseInt(document.getElementById('pr-inline-index').value, 10);
-            const saved = index >= 0 ? inlineSaveProd() : inlineAddProd();
-            if (saved) closeProdFormModal();
-        }
-
-        function selectProdForInlineEdit(index) {
-            const item = prodStatementData[index];
-            if (!item) return;
-            initInlineProdControls();
-            toggleProdFormPanel(true);
-            const title = document.getElementById('pr-form-title');
-            if (title) title.textContent = 'ထုတ်လုပ်မှုစာရင်းရှင်းတမ်း ပြင်ဆင်ရန်';
-            document.getElementById('pr-inline-index').value = index;
-            document.getElementById('pr-in-nomenclature').value = item.nomenclature || '';
-            document.getElementById('pr-in-au').value = item.au || 'Nos';
-            const debtYrEl = document.getElementById('pr-in-debt-year');
-            const planYrEl = document.getElementById('pr-in-plan-year');
-            if (debtYrEl) debtYrEl.value = item.debtYear || '';
-            if (planYrEl) planYrEl.value = item.planYear || '';
-            document.getElementById('pr-in-debt').value = item.debt2526 ?? 0;
-            document.getElementById('pr-in-plan').value = item.plan2627 ?? 0;
-
-            const descSel = document.getElementById('pr-in-desc');
-            const customInput = document.getElementById('pr-in-desc-custom');
-            if (PROD_DESC_PRESETS.includes(item.description)) {
-                descSel.value = item.description;
-                customInput.value = '';
-                customInput.classList.add('hidden');
-            } else {
-                descSel.value = 'Custom';
-                customInput.value = item.description || '';
-                customInput.classList.remove('hidden');
-            }
-
-            document.getElementById('pr-in-fy').value = item.financialYears || '2026-2027';
-            document.getElementById('pr-in-remark').value = item.remark || '';
-            renderModuleCustomFormInputs('prod', 'prod-custom-fields-container', item.customFields || {});
-
-            PROD_MONTH_KEYS.forEach(m => {
-                currentProdFormMonths[m] = Number(item[m]) || 0;
-            });
-
-            updateProdYearLabels();
-            onProdMonthSelectorChange();
-            recalcProdFormTotals();
-            document.getElementById('main-workspace')?.scrollTo({ top: 0, behavior: 'smooth' });
-            showToast(`"${item.nomenclature}" အား ပြင်ဆင်ရန် ရွေးချယ်ပြီးပါပြီ`, 'info');
-        }
-
-        function inlineAddProd() {
-            if (!guardWritePermission()) return false;
-            const payload = readProdFormPayload();
-            if (!payload.nomenclature) {
-                showToast('Nomenclature (ပစ္စည်းအမျိုးအမည်) ဖြည့်သွင်းပေးပါ', 'error');
-                return false;
-            }
-            payload._isLatestAdded = true;
-            prodStatementData.forEach(item => { delete item._isLatestAdded; });
-            prodStatementData.unshift(payload);
-            saveSystemState();
-            inlineClearProd(false);
-            initInlineProdControls();
-            renderProdStatement();
-            renderDashboardView();
-            showToast('ထုတ်လုပ်မှုစာရင်းရှင်းတမ်းသစ် ထည့်သွင်းပြီးပါပြီ', 'success');
-            return true;
-        }
-
-        function inlineSaveProd() {
-            if (!guardWritePermission()) return false;
-            const idx = parseInt(document.getElementById('pr-inline-index').value);
-            if (idx < 0 || !prodStatementData[idx]) {
-                showToast('ပြင်ဆင်လိုသော စာရင်းအား ဇယားကွက်အတွင်းမှ Edit ခလုတ်နှိပ်၍ အရင်ရွေးချယ်ပါ', 'error');
-                return false;
-            }
-            const payload = readProdFormPayload();
-            if (!payload.nomenclature) {
-                showToast('Nomenclature (ပစ္စည်းအမျိုးအမည်) ဖြည့်သွင်းပေးပါ', 'error');
-                return false;
-            }
-            prodStatementData[idx] = payload;
-            saveSystemState();
-            inlineClearProd(false);
-            initInlineProdControls();
-            renderProdStatement();
-            renderDashboardView();
-            showToast('ထုတ်လုပ်မှုစာရင်းရှင်းတမ်းအား သိမ်းဆည်း (Save) ပြီးပါပြီ', 'success');
-            return true;
-        }
-
-        function inlineDeleteProd() {
-            const idx = parseInt(document.getElementById('pr-inline-index').value);
-            if (idx < 0 || !prodStatementData[idx]) {
-                showToast('ဖျက်လိုသော စာရင်းအား စာရင်းမှ အရင်ရွေးချယ်ပါ', 'error');
-                return;
-            }
-            confirmDeleteProd(idx, true);
-        }
-
-        function confirmDeleteProd(index, clearInline = false) {
-            if (!guardWritePermission()) return;
-            const item = prodStatementData[index];
-            if (!item) return;
-            openConfirmModal(`"${item.nomenclature}" (${item.financialYears}) စာရင်းကို ဖျက်မည်။ သေချာပါသလား?`, () => {
-                prodStatementData.splice(index, 1);
-                saveSystemState();
-                if (clearInline) inlineClearProd(false);
-                initInlineProdControls();
-                renderProdStatement();
-                renderDashboardView();
-                showToast('ထုတ်လုပ်မှုစာရင်းရှင်းတမ်းအား ဖျက်ကွက်ပြီးပါပြီ', 'error');
-            });
-        }
-
-        function inlineClearProd(notify = true) {
-            document.getElementById('pr-inline-index').value = -1;
-            document.getElementById('pr-in-nomenclature').value = '';
-            document.getElementById('pr-in-au').value = '';
-            const debtYrEl = document.getElementById('pr-in-debt-year');
-            const planYrEl = document.getElementById('pr-in-plan-year');
-            if (debtYrEl) debtYrEl.value = '';
-            if (planYrEl) planYrEl.value = '';
-            document.getElementById('pr-in-debt').value = '';
-            document.getElementById('pr-in-plan').value = '';
-            document.getElementById('pr-in-totalplan').value = '';
-            document.getElementById('pr-in-desc').value = 'GSD';
-            const customInput = document.getElementById('pr-in-desc-custom');
-            if (customInput) {
-                customInput.value = '';
-                customInput.classList.add('hidden');
-            }
-            document.getElementById('pr-in-fy').value = '';
-            document.getElementById('pr-in-remark').value = '';
-            const quickInput = document.getElementById('pr-month-quick-val');
-            if (quickInput) quickInput.value = '';
-            PROD_MONTH_KEYS.forEach(m => {
-                currentProdFormMonths[m] = 0;
-            });
-            document.getElementById('pr-in-total').value = '';
-            updateProdYearLabels();
-            onProdMonthSelectorChange();
-            recalcProdFormTotals();
-            if (notify) showToast('အကွက်များအား ရှင်းလင်းပြီးပါပြီ', 'info');
-        }
-
-        function exportProdExcel() {
-            if (!ensureExcelLibrary()) return;
-            const query = (document.getElementById('prod-search')?.value || '').trim().toLowerCase();
-            const fyFilter = document.getElementById('prod-filter-fy')?.value || 'ALL';
-            const descFilter = document.getElementById('prod-filter-desc')?.value || 'ALL';
-            const nomFilter = document.getElementById('prod-filter-nom')?.value || 'ALL';
-
-            const filteredProd = prodStatementData.filter(item => {
-                const matchesQuery = !query ||
-                                     (item.nomenclature || '').toLowerCase().includes(query) ||
-                                     (item.description || '').toLowerCase().includes(query) ||
-                                     (item.remark || '').toLowerCase().includes(query) ||
-                                     (item.debtYear || '').toLowerCase().includes(query) ||
-                                     (item.planYear || '').toLowerCase().includes(query) ||
-                                     (item.financialYears || '').toLowerCase().includes(query);
-                const matchesFy = fyFilter === 'ALL' || item.financialYears === fyFilter;
-                const matchesDesc = descFilter === 'ALL' || item.description === descFilter;
-                const matchesNom = nomFilter === 'ALL' || item.nomenclature === nomFilter;
-                return matchesQuery && matchesFy && matchesDesc && matchesNom;
-            });
-
-            const exportRows = filteredProd.map((item, i) => ({
-                'Sr': i + 1,
-                'Nomenclature': item.nomenclature,
-                'A/U': item.au,
-                'Debt Yr': item.debtYear || '',
-                'Debt': item.debt2526,
-                'Plan Yr': item.planYear || '',
-                'Plan': item.plan2627,
-                'Total Plan': item.totalPlan,
-                'Description': item.description,
-                'Apr': item.apr,
-                'May': item.may,
-                'Jun': item.jun,
-                'Jul': item.jul,
-                'Aug': item.aug,
-                'Sep': item.sep,
-                'Oct': item.oct,
-                'Nov': item.nov,
-                'Dec': item.dec,
-                'Jan': item.jan,
-                'Feb': item.feb,
-                'Mar': item.mar,
-                'Total': item.total,
-                'Remark': item.remark || '',
-                'Financial_Years': item.financialYears
-            }));
-            const ws = XLSX.utils.json_to_sheet(exportRows.length ? exportRows : [{ 'Remark': 'No records found' }]);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Prod_Statement');
-            saveWorkbookToLocal(wb, `Prod_Statement_${new Date().toISOString().split('T')[0]}.xlsx`, 'ထုတ်လုပ်မှုစာရင်းရှင်းတမ်း Local Excel ဖိုင် သိမ်းဆည်းပြီးပါပြီ');
-        }
-
-        function renderProdStatement() {
-            const thead = document.getElementById('prod-table-thead');
-            const container = document.getElementById('prod-list-container');
-            const footer = document.getElementById('prod-table-footer');
-            const mobileContainer = document.getElementById('prod-mobile-cards');
-            if (!container) return;
-
-            const prodCols = getEffectiveModuleColumns('prod');
-            const totalProdCols = prodCols.visibleBuiltins.length + prodCols.customColumns.length + 2;
-            if (thead) {
-                const builtinThs = prodCols.visibleBuiltins.map(col => {
-                    const idAttr = col.thId ? `id="${col.thId}" ` : '';
-                    if (col.sticky === 'nom') {
-                        return `<th id="pr-th-nom" class="p-2.5 sticky left-12 bg-slate-100 dark:bg-slate-700 z-20">${escapeHtml(col.displayLabel)}</th>`;
-                    }
-                    const alignCls = col.align === 'right' ? 'text-right' : (col.align === 'center' ? 'text-center' : '');
-                    return `<th ${idAttr}class="p-2.5 ${alignCls}">${escapeHtml(col.displayLabel)}</th>`;
-                }).join('');
-                const customThs = prodCols.customColumns.map(col => `<th class="p-2.5 text-blue-700 dark:text-blue-300">${escapeHtml(col.label)}</th>`).join('');
-                thead.innerHTML = `<tr><th id="pr-th-sr" class="p-2.5 text-center sticky left-0 bg-slate-100 dark:bg-slate-700 z-20">Sr</th>${builtinThs}${customThs}<th class="p-2.5 text-center">Function</th></tr>`;
-            }
-
-            updateProdYearLabels();
-
-            const query = (document.getElementById('prod-search')?.value || '').trim().toLowerCase();
-            const fyFilter = document.getElementById('prod-filter-fy')?.value || 'ALL';
-            const descFilter = document.getElementById('prod-filter-desc')?.value || 'ALL';
-            const nomFilter = document.getElementById('prod-filter-nom')?.value || 'ALL';
-
-            const filtered = prodStatementData.filter(item => {
-                const matchesQuery = (item.nomenclature || '').toLowerCase().includes(query) ||
-                                     (item.description || '').toLowerCase().includes(query) ||
-                                     (item.remark || '').toLowerCase().includes(query) ||
-                                     (item.debtYear || '').toLowerCase().includes(query) ||
-                                     (item.planYear || '').toLowerCase().includes(query) ||
-                                     (item.financialYears || '').toLowerCase().includes(query);
-                const matchesFy = fyFilter === 'ALL' || item.financialYears === fyFilter;
-                const matchesDesc = descFilter === 'ALL' || item.description === descFilter;
-                const matchesNom = nomFilter === 'ALL' || item.nomenclature === nomFilter;
-                return matchesQuery && matchesFy && matchesDesc && matchesNom;
-            });
-
-            updateProdSummaryBoxes(filtered);
-            const prodCountEl = document.getElementById('prod-master-count');
-            if (prodCountEl) prodCountEl.textContent = toMyanmarNumerals(filtered.length);
-
-            if (filtered.length === 0) {
-                container.innerHTML = `<tr><td colspan="${totalProdCols}" class="text-center py-8 text-slate-400">ထုတ်လုပ်မှုစာရင်းရှင်းတမ်း မရှိသေးပါ</td></tr>`;
-                if (footer) footer.innerHTML = '';
-                if (mobileContainer) {
-                    mobileContainer.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-800 rounded-xl p-6 text-center text-slate-400 border border-slate-200 dark:border-slate-700">ထုတ်လုပ်မှုစာရင်းရှင်းတမ်း မရှိသေးပါ</div>`;
-                }
-                renderPaginationControls('prod-pagination-bar', 'prod', 1, 0, 'မျိုး');
-                return;
-            }
-
-            // Grand Totals across all filtered records
-            const totals = {
-                debt2526: 0, plan2627: 0, totalPlan: 0,
-                apr: 0, may: 0, jun: 0, jul: 0, aug: 0, sep: 0,
-                oct: 0, nov: 0, dec: 0, jan: 0, feb: 0, mar: 0,
-                total: 0
-            };
-            filtered.forEach(item => {
-                totals.debt2526 += Number(item.debt2526) || 0;
-                totals.plan2627 += Number(item.plan2627) || 0;
-                totals.totalPlan += Number(item.totalPlan) || 0;
-                PROD_MONTH_KEYS.forEach(m => { totals[m] += Number(item[m]) || 0; });
-                totals.total += Number(item.total) || 0;
-            });
-
-            const prTotalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
-            if (tablePageState.prod > prTotalPages) tablePageState.prod = prTotalPages;
-            const prCurrentPage = tablePageState.prod || 1;
-            const prStartIdx = (prCurrentPage - 1) * ITEMS_PER_PAGE;
-            const paginatedProd = filtered.slice(prStartIdx, prStartIdx + ITEMS_PER_PAGE);
-
-            // Desktop Rows
-            container.innerHTML = paginatedProd.map((item, idx) => {
-                const realIndex = prodStatementData.indexOf(item);
-                const pct = item.totalPlan > 0 ? Math.min(100, Math.round((item.total / item.totalPlan) * 100)) : 0;
-                const isLatest = Boolean(item._isLatestAdded);
-                const isProdHl = typeof isSearchHighlightedRecord === 'function' && isSearchHighlightedRecord('prod', item);
-                const rowHighlightClass = isProdHl
-                    ? 'search-row-highlight'
-                    : (isLatest
-                        ? 'bg-emerald-50/80 dark:bg-emerald-900/25 ring-1 ring-inset ring-emerald-400/60'
-                        : 'hover:bg-blue-50/70 dark:hover:bg-slate-700/60');
-                const stickyBgClass = isProdHl
-                    ? 'bg-amber-100 dark:bg-amber-900/40'
-                    : (isLatest
-                        ? 'bg-emerald-50 dark:bg-slate-800'
-                        : 'bg-white dark:bg-slate-800');
-                const prodCellsMap = {
-                    nomenclature: `<td class="p-2.5 font-bold text-slate-900 dark:text-white sticky left-12 ${stickyBgClass} z-10 pr-nom-cell">${escapeHtml(item.nomenclature)}${isLatest ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">New</span>' : ''}</td>`,
-                    au: `<td class="p-2.5 text-center font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(item.au)}</td>`,
-                    debtYear: `<td class="p-2.5 text-center font-mono text-amber-700 dark:text-amber-300">${escapeHtml(item.debtYear || '-')}</td>`,
-                    debt2526: `<td class="p-2.5 text-right font-semibold text-amber-700 dark:text-amber-300">${formatProdNum(item.debt2526)}</td>`,
-                    planYear: `<td class="p-2.5 text-center font-mono text-blue-700 dark:text-blue-300">${escapeHtml(item.planYear || '-')}</td>`,
-                    plan2627: `<td class="p-2.5 text-right font-semibold text-blue-700 dark:text-blue-300">${formatProdNum(item.plan2627)}</td>`,
-                    totalPlan: `<td class="p-2.5 text-right font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50/40 dark:bg-indigo-900/10">${formatProdNum(item.totalPlan)}</td>`,
-                    description: `<td class="p-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-700 font-semibold text-[11px]">${escapeHtml(item.description)}</span></td>`,
-                    total: `<td class="p-2.5 text-right font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50/40 dark:bg-emerald-900/10" title="ပြီးစီးမှု ${pct}%">${formatProdNum(item.total)}</td>`,
-                    remark: `<td class="p-2.5 text-slate-600 dark:text-slate-400">${escapeHtml(item.remark || '-')}</td>`,
-                    financialYears: `<td class="p-2.5 text-center font-mono font-semibold text-blue-800 dark:text-blue-300">${escapeHtml(item.financialYears)}</td>`
-                };
-                PROD_MONTH_KEYS.forEach(m => {
-                    prodCellsMap[m] = `<td class="p-2.5 text-right">${formatProdNum(item[m])}</td>`;
-                });
-                const builtinTds = prodCols.visibleBuiltins.map(col => prodCellsMap[col.key] || '<td class="p-2.5">-</td>').join('');
-                const customTds = prodCols.customColumns.map(col => {
-                    const rawVal = item.customFields && item.customFields[col.key] !== undefined ? String(item.customFields[col.key]).trim() : '';
-                    return `<td class="p-2.5">${escapeHtml(rawVal || '-')}</td>`;
-                }).join('');
-                return `
-                    <tr onclick="openProdDetailDrawer(${realIndex})" ${isProdHl ? 'data-search-highlighted="true"' : ''} class="${rowHighlightClass} transition text-slate-800 dark:text-slate-200 cursor-pointer">
-                        <td class="p-2.5 text-center font-bold sticky left-0 ${stickyBgClass} z-10">${prStartIdx + idx + 1}</td>
-                        ${builtinTds}
-                        ${customTds}
-                        <td class="p-2.5 text-center space-x-1" onclick="event.stopPropagation()">
-                            <button onclick="selectProdForInlineEdit(${realIndex})" class="role-write-action p-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-lg font-bold transition" title="ပြင်ဆင်မည်">✏️</button>
-                            <button onclick="confirmDeleteProd(${realIndex})" class="role-write-action p-1.5 text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-700 rounded-lg transition" title="ဖျက်မည်">🗑️</button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-
-            // Adjust sticky left offset of Nomenclature column dynamically after Sr No auto-fits
-            requestAnimationFrame(() => {
-                const srTh = document.getElementById('pr-th-sr');
-                const nomTh = document.getElementById('pr-th-nom');
-                if (srTh && nomTh) {
-                    const srWidth = srTh.offsetWidth;
-                    nomTh.style.left = `${srWidth}px`;
-                    document.querySelectorAll('.pr-nom-cell').forEach(cell => {
-                        cell.style.left = `${srWidth}px`;
-                    });
-                }
-            });
-
-            // Table Footer Summary Row (aligned dynamically with visible columns)
-            if (footer) {
-                let firstLabelPlaced = false;
-                const footerBuiltins = prodCols.visibleBuiltins.map(col => {
-                    if (!firstLabelPlaced && (col.key === 'nomenclature' || col.key === 'au' || col.key === 'debtYear')) {
-                        firstLabelPlaced = true;
-                        return `<td class="p-2.5 text-right sticky left-0 bg-slate-100 dark:bg-slate-700 z-10">စုစုပေါင်း:</td>`;
-                    }
-                    if (col.key === 'debt2526') return `<td class="p-2.5 text-right text-amber-700 dark:text-amber-300">${formatProdNum(totals.debt2526)}</td>`;
