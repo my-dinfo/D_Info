@@ -15794,3 +15794,1710 @@ function doGet(e) {
             editingArmoryStatusIndex = -1;
             renderArmoryStatusSettings();
         }
+
+        // CURRENT STATUS SETTINGS
+        function renderStatusSettings() {
+            const container = document.getElementById('status-definitions-list');
+            if (!container) return;
+
+            container.innerHTML = statusList.map((st, idx) => {
+                if (editingStatusIndex === idx) {
+                    return `
+                        <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-800 p-2 rounded-lg border border-blue-400">
+                            <input type="text" id="edit-status-val" value="${st}" class="flex-1 min-w-[120px] bg-slate-100 dark:bg-slate-700 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 outline-none">
+                            <div class="flex gap-1.5">
+                                <button onclick="saveStatusItem(${idx})" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs">သိမ်းဆည်းရန်</button>
+                                <button onclick="cancelStatusItem()" class="px-2.5 py-1.5 bg-slate-500 hover:bg-slate-600 text-white rounded-lg text-xs">Cancel</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex justify-between items-center bg-white dark:bg-slate-800 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 text-xs">
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">${st}</span>
+                        <div class="flex gap-1.5">
+                            <button onclick="editStatusItem(${idx})" title="Edit" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_EDIT_ICON_SVG}</button>
+                            <button onclick="deleteStatusItem(${idx})" title="Delete" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_DELETE_ICON_SVG}</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addStatusItem() {
+            statusList.push("အခြေအနေအသစ်");
+            editingStatusIndex = statusList.length - 1;
+            saveSystemState();
+            renderStatusSettings();
+        }
+
+        function editStatusItem(idx) {
+            editingStatusIndex = idx;
+            renderStatusSettings();
+        }
+
+        function saveStatusItem(idx) {
+            const input = document.getElementById('edit-status-val');
+            if (input && input.value.trim() !== "") {
+                statusList[idx] = input.value.trim();
+                saveSystemState();
+                showToast('လက်ရှိအခြေအနေ သတ်မှတ်ချက် မွမ်းမံပြီးပါပြီ', 'success');
+            }
+            editingStatusIndex = -1;
+            renderStatusSettings();
+        }
+
+        function deleteStatusItem(idx) {
+            statusList.splice(idx, 1);
+            editingStatusIndex = -1;
+            saveSystemState();
+            showToast('လက်ရှိအခြေအနေ သတ်မှတ်ချက် ဖျက်ကွက်ပြီးပါပြီ', 'error');
+            renderStatusSettings();
+        }
+
+        function cancelStatusItem() {
+            editingStatusIndex = -1;
+            renderStatusSettings();
+        }
+
+        // STAFF TYPES
+        function renderStaffTypes() {
+            const container = document.getElementById('staff-type-list');
+            if (!container) return;
+
+            container.innerHTML = staffTypeList.map((type, idx) => {
+                if (editingStaffTypeIndex === idx) {
+                    return `
+                        <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-800 p-2 rounded-lg border border-blue-400">
+                            <input type="text" id="edit-staff-type-val" value="${type}" class="flex-1 min-w-[120px] bg-slate-100 dark:bg-slate-700 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 outline-none">
+                            <div class="flex gap-1.5">
+                                <button onclick="saveStaffType(${idx})" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs">သိမ်းဆည်းရန်</button>
+                                <button onclick="cancelStaffType()" class="px-2.5 py-1.5 bg-slate-500 hover:bg-slate-600 text-white rounded-lg text-xs">Cancel</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex justify-between items-center bg-white dark:bg-slate-800 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 text-xs">
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">${type}</span>
+                        <div class="flex gap-1.5">
+                            <button onclick="editStaffType(${idx})" title="Edit" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_EDIT_ICON_SVG}</button>
+                            <button onclick="deleteStaffType(${idx})" title="Delete" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_DELETE_ICON_SVG}</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addStaffType() {
+            staffTypeList.push("အမျိုးအစားအသစ်");
+            editingStaffTypeIndex = staffTypeList.length - 1;
+            saveSystemState();
+            renderStaffTypes();
+        }
+
+        function editStaffType(idx) {
+            editingStaffTypeIndex = idx;
+            renderStaffTypes();
+        }
+
+        function saveStaffType(idx) {
+            const input = document.getElementById('edit-staff-type-val');
+            if (input && input.value.trim() !== "") {
+                staffTypeList[idx] = input.value.trim();
+                saveSystemState();
+                showToast('ဝန်ထမ်းအမျိုးအစား မွမ်းမံပြီးပါပြီ', 'success');
+            }
+            editingStaffTypeIndex = -1;
+            renderStaffTypes();
+        }
+
+        function deleteStaffType(idx) {
+            staffTypeList.splice(idx, 1);
+            editingStaffTypeIndex = -1;
+            saveSystemState();
+            showToast('ဝန်ထမ်းအမျိုးအစား ဖျက်ကွက်ပြီးပါပြီ', 'error');
+            renderStaffTypes();
+        }
+
+        function cancelStaffType() {
+            editingStaffTypeIndex = -1;
+            renderStaffTypes();
+        }
+
+        // DEPARTMENTS
+        function renderDepartmentSettings() {
+            const deptContainer = document.getElementById('dept-mapping-list');
+            if (!deptContainer) return;
+
+            deptContainer.innerHTML = DEPT_MAPPING.map((d, idx) => {
+                if (editingDeptIndex === idx) {
+                    return `
+                        <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-800 p-2 rounded-lg border border-blue-400">
+                            <input type="text" id="edit-dept-full" value="${d.full}" placeholder="အမည်အပြည့်အစုံ" class="flex-1 min-w-[110px] bg-slate-100 dark:bg-slate-700 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 outline-none">
+                            <input type="text" id="edit-dept-abbr" value="${d.abbr}" placeholder="အတိုကောက်" class="w-24 bg-slate-100 dark:bg-slate-700 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 outline-none">
+                            <div class="flex gap-1.5">
+                                <button onclick="saveDepartment(${idx})" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs">သိမ်းဆည်းရန်</button>
+                                <button onclick="cancelDepartment()" class="px-2.5 py-1.5 bg-slate-500 hover:bg-slate-600 text-white rounded-lg text-xs">Cancel</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex justify-between items-center bg-white dark:bg-slate-800 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 text-xs gap-2">
+                        <div class="min-w-0 truncate">
+                            <span class="text-slate-800 dark:text-slate-200">${d.full}</span>
+                            <span class="font-bold text-blue-700 dark:text-blue-400 ml-1">(${d.abbr})</span>
+                        </div>
+                        <div class="flex gap-1.5 flex-shrink-0">
+                            <button onclick="editDepartment(${idx})" title="Edit" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_EDIT_ICON_SVG}</button>
+                            <button onclick="deleteDepartment(${idx})" title="Delete" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_DELETE_ICON_SVG}</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addDepartment() {
+            DEPT_MAPPING.push({ full: "ဌာနအသစ်", abbr: "အတိုကောက်" });
+            editingDeptIndex = DEPT_MAPPING.length - 1;
+            saveSystemState();
+            renderDepartmentSettings();
+        }
+
+        function editDepartment(idx) {
+            editingDeptIndex = idx;
+            renderDepartmentSettings();
+        }
+
+        function saveDepartment(idx) {
+            const fullInput = document.getElementById('edit-dept-full');
+            const abbrInput = document.getElementById('edit-dept-abbr');
+            if (fullInput && abbrInput) {
+                DEPT_MAPPING[idx] = {
+                    full: fullInput.value.trim() || DEPT_MAPPING[idx].full,
+                    abbr: abbrInput.value.trim() || DEPT_MAPPING[idx].abbr
+                };
+                saveSystemState();
+                showToast('ဌာနသတ်မှတ်ချက် မွမ်းမံပြီးပါပြီ', 'success');
+            }
+            editingDeptIndex = -1;
+            renderDepartmentSettings();
+        }
+
+        function deleteDepartment(idx) {
+            DEPT_MAPPING.splice(idx, 1);
+            editingDeptIndex = -1;
+            saveSystemState();
+            showToast('ဌာနအား ပယ်ဖျက်ပြီးပါပြီ', 'error');
+            renderDepartmentSettings();
+        }
+
+        function cancelDepartment() {
+            editingDeptIndex = -1;
+            renderDepartmentSettings();
+        }
+
+        // RANKS
+        function showRankCategory(cat) {
+            currentRankCategory = cat;
+            const ranks = RANK_DEFINITIONS[cat] || [];
+            const container = document.getElementById('rank-definitions-list');
+            if (!container) return;
+
+            ['officer', 'soldier', 'staff', 'civilian'].forEach(c => {
+                const btn = document.getElementById('rank-tab-' + c);
+                if (btn) {
+                    if (c === cat) {
+                        btn.className = 'flex-1 bg-blue-900 text-white py-2 px-2 rounded-lg text-xs font-semibold';
+                    } else {
+                        btn.className = 'flex-1 bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-slate-200 py-2 px-2 rounded-lg text-xs font-semibold';
+                    }
+                }
+            });
+
+            container.innerHTML = ranks.map((r, idx) => {
+                if (editingRankIndex === idx) {
+                    return `
+                        <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-slate-800 p-2 rounded-lg border border-blue-400">
+                            <input type="text" id="edit-rank-full" value="${r.full}" placeholder="အဆင့်အမည်အပြည့်အစုံ" class="flex-1 min-w-[110px] bg-slate-100 dark:bg-slate-700 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 outline-none">
+                            <input type="text" id="edit-rank-abbr" value="${r.abbr}" placeholder="အတိုကောက်" class="w-24 bg-slate-100 dark:bg-slate-700 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-600 outline-none">
+                            <div class="flex gap-1.5">
+                                <button onclick="saveRankItem(${idx})" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs">သိမ်းဆည်းရန်</button>
+                                <button onclick="cancelRankItem()" class="px-2.5 py-1.5 bg-slate-500 hover:bg-slate-600 text-white rounded-lg text-xs">Cancel</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="flex justify-between items-center bg-white dark:bg-slate-800 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 text-xs gap-2">
+                        <div class="min-w-0 truncate">
+                            <span class="text-slate-800 dark:text-slate-200">${r.full}</span>
+                            <span class="font-bold text-indigo-700 dark:text-indigo-300 ml-1">(${r.abbr})</span>
+                        </div>
+                        <div class="flex gap-1.5 flex-shrink-0">
+                            <button onclick="editRankItem(${idx})" title="Edit" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_EDIT_ICON_SVG}</button>
+                            <button onclick="deleteRankItem(${idx})" title="Delete" class="p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center">${SETTING_DELETE_ICON_SVG}</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addRankItem() {
+            if (!RANK_DEFINITIONS[currentRankCategory]) {
+                RANK_DEFINITIONS[currentRankCategory] = [];
+            }
+            RANK_DEFINITIONS[currentRankCategory].push({ full: "အဆင့်အသစ်", abbr: "အတိုကောက်" });
+            editingRankIndex = RANK_DEFINITIONS[currentRankCategory].length - 1;
+            saveSystemState();
+            showRankCategory(currentRankCategory);
+        }
+
+        function editRankItem(idx) {
+            editingRankIndex = idx;
+            showRankCategory(currentRankCategory);
+        }
+
+        function saveRankItem(idx) {
+            const fullInput = document.getElementById('edit-rank-full');
+            const abbrInput = document.getElementById('edit-rank-abbr');
+            if (fullInput && abbrInput && RANK_DEFINITIONS[currentRankCategory]) {
+                RANK_DEFINITIONS[currentRankCategory][idx] = {
+                    full: fullInput.value.trim() || RANK_DEFINITIONS[currentRankCategory][idx].full,
+                    abbr: abbrInput.value.trim() || RANK_DEFINITIONS[currentRankCategory][idx].abbr
+                };
+                saveSystemState();
+                showToast('အဆင့်သတ်မှတ်ချက် မွမ်းမံပြီးပါပြီ', 'success');
+            }
+            editingRankIndex = -1;
+            showRankCategory(currentRankCategory);
+        }
+
+        function deleteRankItem(idx) {
+            if (RANK_DEFINITIONS[currentRankCategory]) {
+                RANK_DEFINITIONS[currentRankCategory].splice(idx, 1);
+                saveSystemState();
+                showToast('အဆင့်အား ဖျက်ကွက်ပြီးပါပြီ', 'error');
+            }
+            editingRankIndex = -1;
+            showRankCategory(currentRankCategory);
+        }
+
+        function cancelRankItem() {
+            editingRankIndex = -1;
+            showRankCategory(currentRankCategory);
+        }
+
+        function renderPositionDefinitions() {
+            const container = document.getElementById('position-definitions-list');
+            if (!container) return;
+            container.replaceChildren();
+
+            POSITION_DEFINITIONS.forEach((position, index) => {
+                const row = document.createElement('div');
+                row.className = 'flex flex-wrap justify-between items-center gap-2 bg-white dark:bg-slate-800 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 text-xs';
+
+                if (editingPositionIndex === index) {
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.value = position;
+                    input.placeholder = 'ရာထူးအမည်';
+                    input.className = 'flex-1 min-w-[120px] bg-slate-100 dark:bg-slate-700 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 outline-none';
+
+                    const actions = document.createElement('div');
+                    actions.className = 'flex gap-1.5';
+                    const saveButton = document.createElement('button');
+                    saveButton.type = 'button';
+                    saveButton.className = 'px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg';
+                    saveButton.textContent = 'သိမ်းဆည်းရန်';
+                    saveButton.addEventListener('click', () => savePositionItem(index, input.value));
+                    const cancelButton = document.createElement('button');
+                    cancelButton.type = 'button';
+                    cancelButton.className = 'px-2.5 py-1.5 bg-slate-500 hover:bg-slate-600 text-white rounded-lg';
+                    cancelButton.textContent = 'Cancel';
+                    cancelButton.addEventListener('click', cancelPositionItem);
+                    actions.append(saveButton, cancelButton);
+                    row.append(input, actions);
+                } else {
+                    const label = document.createElement('span');
+                    label.className = 'min-w-0 flex-1 font-semibold text-slate-800 dark:text-slate-200';
+                    label.textContent = position;
+
+                    const actions = document.createElement('div');
+                    actions.className = 'flex gap-1.5 flex-shrink-0';
+                    const editButton = document.createElement('button');
+                    editButton.type = 'button';
+                    editButton.title = 'Edit';
+                    editButton.className = 'p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center';
+                    editButton.innerHTML = SETTING_EDIT_ICON_SVG;
+                    editButton.addEventListener('click', () => editPositionItem(index));
+                    const deleteButton = document.createElement('button');
+                    deleteButton.type = 'button';
+                    deleteButton.title = 'Delete';
+                    deleteButton.className = 'p-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-lg transition inline-flex items-center justify-center';
+                    deleteButton.innerHTML = SETTING_DELETE_ICON_SVG;
+                    deleteButton.addEventListener('click', () => deletePositionItem(index));
+                    actions.append(editButton, deleteButton);
+                    row.append(label, actions);
+                }
+
+                container.appendChild(row);
+            });
+        }
+
+        function addPositionItem() {
+            if (!guardWritePermission()) return;
+            POSITION_DEFINITIONS.push('ရာထူးအသစ်');
+            editingPositionIndex = POSITION_DEFINITIONS.length - 1;
+            saveSystemState();
+            renderPositionDefinitions();
+            populateCivilianMasterFilters();
+            renderDashboardView();
+        }
+
+        function editPositionItem(index) {
+            if (!guardWritePermission()) return;
+            editingPositionIndex = index;
+            renderPositionDefinitions();
+        }
+
+        function savePositionItem(index, value) {
+            if (!guardWritePermission()) return;
+            const position = String(value ?? '').trim();
+            if (!position) {
+                showToast('ရာထူးအမည် ဖြည့်သွင်းပါ', 'error');
+                return;
+            }
+            if (index < 0 || index >= POSITION_DEFINITIONS.length) return;
+
+            POSITION_DEFINITIONS[index] = position;
+            editingPositionIndex = -1;
+            saveSystemState();
+            showToast('ရာထူးသတ်မှတ်ချက် မွမ်းမံပြီးပါပြီ', 'success');
+            renderPositionDefinitions();
+            populateCivilianMasterFilters();
+            renderDashboardView();
+        }
+
+        function deletePositionItem(index) {
+            if (!guardWritePermission()) return;
+            if (index < 0 || index >= POSITION_DEFINITIONS.length) return;
+
+            POSITION_DEFINITIONS.splice(index, 1);
+            editingPositionIndex = -1;
+            saveSystemState();
+            showToast('ရာထူးသတ်မှတ်ချက် ဖျက်ပြီးပါပြီ', 'error');
+            renderPositionDefinitions();
+            populateCivilianMasterFilters();
+            renderDashboardView();
+        }
+
+        function cancelPositionItem() {
+            editingPositionIndex = -1;
+            renderPositionDefinitions();
+        }
+
+        // --- PROD; STATEMENT CRUD, CALCULATIONS & RENDER ---
+        const PROD_MONTH_KEYS = ['apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec', 'jan', 'feb', 'mar'];
+        const PROD_DESC_PRESETS = ['GSD', 'Issue', 'Prod;'];
+        let currentProdFormMonths = { apr: 0, may: 0, jun: 0, jul: 0, aug: 0, sep: 0, oct: 0, nov: 0, dec: 0, jan: 0, feb: 0, mar: 0 };
+
+        function formatProdNum(num) {
+            const val = Number(num) || 0;
+            return val.toLocaleString('en-US', { maximumFractionDigits: 2 });
+        }
+
+        function updateProdYearLabels() {
+            const debtYr = document.getElementById('pr-in-debt-year')?.value.trim() || '';
+            const planYr = document.getElementById('pr-in-plan-year')?.value.trim() || '';
+
+            const subDebtLbl = document.getElementById('pr-sub-debt-label');
+            const subPlanLbl = document.getElementById('pr-sub-plan-label');
+            const thDebt = document.getElementById('pr-th-debt');
+            const thPlan = document.getElementById('pr-th-plan');
+
+            if (subDebtLbl) subDebtLbl.textContent = debtYr ? `${debtYr} Debt` : 'Debt';
+            if (subPlanLbl) subPlanLbl.textContent = planYr ? `${planYr} Plan` : 'Plan';
+            if (thDebt) thDebt.textContent = 'Debt';
+            if (thPlan) thPlan.textContent = 'Plan';
+        }
+
+        function handleProdDescChange() {
+            const descSel = document.getElementById('pr-in-desc');
+            const customInput = document.getElementById('pr-in-desc-custom');
+            if (!descSel || !customInput) return;
+
+            if (descSel.value === 'Custom') {
+                customInput.classList.remove('hidden');
+                customInput.focus();
+            } else {
+                customInput.classList.add('hidden');
+                customInput.value = '';
+            }
+        }
+
+        function onProdMonthSelectorChange() {
+            const selMonth = document.getElementById('pr-month-selector')?.value || 'apr';
+            const quickInput = document.getElementById('pr-month-quick-val');
+            if (quickInput) {
+                const val = currentProdFormMonths[selMonth];
+                quickInput.value = val ? val : '';
+            }
+        }
+
+        function onProdMonthQuickInput() {
+            const selMonth = document.getElementById('pr-month-selector')?.value || 'apr';
+            const rawVal = document.getElementById('pr-month-quick-val')?.value;
+            currentProdFormMonths[selMonth] = parseFloat(rawVal) || 0;
+            recalcProdFormTotals();
+        }
+
+        function recalcProdFormTotals() {
+            const debt = parseFloat(document.getElementById('pr-in-debt')?.value) || 0;
+            const plan = parseFloat(document.getElementById('pr-in-plan')?.value) || 0;
+            const totalPlan = debt + plan;
+            const totalPlanEl = document.getElementById('pr-in-totalplan');
+            if (totalPlanEl) totalPlanEl.value = totalPlan;
+
+            let monthlySum = 0;
+            const activeChips = [];
+            PROD_MONTH_KEYS.forEach(m => {
+                const val = parseFloat(currentProdFormMonths[m]) || 0;
+                monthlySum += val;
+                if (val > 0) {
+                    const label = m.charAt(0).toUpperCase() + m.slice(1);
+                    activeChips.push(`${label}: ${formatProdNum(val)}`);
+                }
+            });
+            const totalEl = document.getElementById('pr-in-total');
+            if (totalEl) totalEl.value = monthlySum;
+
+            const summaryEl = document.getElementById('pr-entered-months-summary');
+            if (summaryEl) {
+                summaryEl.textContent = activeChips.length > 0 ? `(${activeChips.join(', ')})` : '';
+            }
+
+            const balance = totalPlan - monthlySum;
+            const hintEl = document.getElementById('pr-in-balance-hint');
+            if (hintEl) {
+                hintEl.textContent = `လက်ကျန် (Balance): ${formatProdNum(balance)}`;
+            }
+        }
+
+        function initInlineProdControls() {
+            const fyFilterSel = document.getElementById('prod-filter-fy');
+            const descFilterSel = document.getElementById('prod-filter-desc');
+            const nomFilterSel = document.getElementById('prod-filter-nom');
+
+            if (fyFilterSel) {
+                const curFy = fyFilterSel.value || 'ALL';
+                const uniqueFys = [...new Set(['2025-2026', '2026-2027', '2027-2028', ...prodStatementData.map(p => p.financialYears).filter(Boolean)])];
+                fyFilterSel.innerHTML = `<option value="ALL">By Financial_Years</option>` + uniqueFys.map(fy => `<option value="${fy}">${fy}</option>`).join('');
+                fyFilterSel.value = curFy;
+            }
+
+            if (descFilterSel) {
+                const curDesc = descFilterSel.value || 'ALL';
+                const uniqueDescs = [...new Set([...PROD_DESC_PRESETS, ...prodStatementData.map(p => p.description).filter(Boolean)])];
+                descFilterSel.innerHTML = `<option value="ALL">By Description</option>` + uniqueDescs.map(d => `<option value="${d}">${d}</option>`).join('');
+                descFilterSel.value = curDesc;
+            }
+
+            if (nomFilterSel) {
+                const curNom = nomFilterSel.value || 'ALL';
+                const uniqueNoms = [...new Set(prodStatementData.map(p => p.nomenclature).filter(Boolean))];
+                nomFilterSel.innerHTML = `<option value="ALL">By Nomenclature</option>` + uniqueNoms.map(n => `<option value="${n}">${n}</option>`).join('');
+                nomFilterSel.value = curNom;
+            }
+
+            updateProdYearLabels();
+            onProdMonthSelectorChange();
+            recalcProdFormTotals();
+        }
+
+        function updateProdSummaryBoxes(list = prodStatementData) {
+            const totalItems = list.length;
+            const sumDebt = list.reduce((acc, item) => acc + (Number(item.debt2526) || 0), 0);
+            const sumPlan = list.reduce((acc, item) => acc + (Number(item.plan2627) || 0), 0);
+            const sumTotalPlan = list.reduce((acc, item) => acc + (Number(item.totalPlan) || 0), 0);
+            const sumTotal = list.reduce((acc, item) => acc + (Number(item.total) || 0), 0);
+
+            const elItems = document.getElementById('pr-sub-items');
+            const elDebt = document.getElementById('pr-sub-debt');
+            const elPlan = document.getElementById('pr-sub-plan');
+            const elTotPlan = document.getElementById('pr-sub-totalplan');
+            const elAch = document.getElementById('pr-sub-achieved');
+
+            if (elItems) elItems.textContent = String(totalItems);
+            if (elDebt) elDebt.textContent = formatProdNum(sumDebt);
+            if (elPlan) elPlan.textContent = formatProdNum(sumPlan);
+            if (elTotPlan) elTotPlan.textContent = formatProdNum(sumTotalPlan);
+            if (elAch) elAch.textContent = formatProdNum(sumTotal);
+        }
+
+        function readProdFormPayload() {
+            const nomenclature = document.getElementById('pr-in-nomenclature').value.trim();
+            const au = document.getElementById('pr-in-au').value.trim() || 'Nos';
+            const debtYear = document.getElementById('pr-in-debt-year')?.value.trim() || '';
+            const debt2526 = parseFloat(document.getElementById('pr-in-debt').value) || 0;
+            const planYear = document.getElementById('pr-in-plan-year')?.value.trim() || '';
+            const plan2627 = parseFloat(document.getElementById('pr-in-plan').value) || 0;
+            const totalPlan = debt2526 + plan2627;
+
+            const descSelVal = document.getElementById('pr-in-desc').value;
+            const descCustomVal = document.getElementById('pr-in-desc-custom').value.trim();
+            const description = descSelVal === 'Custom' ? (descCustomVal || 'Custom') : descSelVal;
+
+            const financialYears = document.getElementById('pr-in-fy').value.trim() || '2026-2027';
+            const remark = document.getElementById('pr-in-remark').value.trim();
+
+            const monthsObj = {};
+            let total = 0;
+            PROD_MONTH_KEYS.forEach(m => {
+                const val = parseFloat(currentProdFormMonths[m]) || 0;
+                monthsObj[m] = val;
+                total += val;
+            });
+
+            const editIdx = Number.parseInt(document.getElementById('pr-inline-index')?.value, 10);
+            const existingCustom = (editIdx >= 0 && prodStatementData[editIdx]?.customFields) ? prodStatementData[editIdx].customFields : {};
+
+            return {
+                nomenclature,
+                au,
+                debtYear,
+                debt2526,
+                planYear,
+                plan2627,
+                totalPlan,
+                description,
+                ...monthsObj,
+                total,
+                remark,
+                financialYears,
+                customFields: readModuleCustomFormInputs('prod', 'prod-custom-fields-container', existingCustom)
+            };
+        }
+
+        function toggleProdFormPanel(forceOpen) {
+            const body = document.getElementById('pr-collapsible-form-body');
+            if (!body) return;
+            const willOpen = typeof forceOpen === 'boolean' ? forceOpen : body.classList.contains('hidden');
+            body.classList.toggle('hidden', !willOpen);
+        }
+
+        function openProdForm(index = -1) {
+            if (!guardWritePermission()) return;
+            initInlineProdControls();
+            if (index >= 0) {
+                selectProdForInlineEdit(index);
+                return;
+            }
+            inlineClearProd(false);
+            renderModuleCustomFormInputs('prod', 'prod-custom-fields-container', {});
+            document.getElementById('pr-inline-index').value = -1;
+            const title = document.getElementById('pr-form-title');
+            if (title) title.textContent = 'ထုတ်လုပ်မှုစာရင်းရှင်းတမ်း အသစ်ထည့်ရန်';
+            toggleProdFormPanel(true);
+        }
+
+        function closeProdFormModal() {
+            toggleProdFormPanel(false);
+        }
+
+        function saveProdForm() {
+            const index = Number.parseInt(document.getElementById('pr-inline-index').value, 10);
+            const saved = index >= 0 ? inlineSaveProd() : inlineAddProd();
+            if (saved) closeProdFormModal();
+        }
+
+        function selectProdForInlineEdit(index) {
+            const item = prodStatementData[index];
+            if (!item) return;
+            initInlineProdControls();
+            toggleProdFormPanel(true);
+            const title = document.getElementById('pr-form-title');
+            if (title) title.textContent = 'ထုတ်လုပ်မှုစာရင်းရှင်းတမ်း ပြင်ဆင်ရန်';
+            document.getElementById('pr-inline-index').value = index;
+            document.getElementById('pr-in-nomenclature').value = item.nomenclature || '';
+            document.getElementById('pr-in-au').value = item.au || 'Nos';
+            const debtYrEl = document.getElementById('pr-in-debt-year');
+            const planYrEl = document.getElementById('pr-in-plan-year');
+            if (debtYrEl) debtYrEl.value = item.debtYear || '';
+            if (planYrEl) planYrEl.value = item.planYear || '';
+            document.getElementById('pr-in-debt').value = item.debt2526 ?? 0;
+            document.getElementById('pr-in-plan').value = item.plan2627 ?? 0;
+
+            const descSel = document.getElementById('pr-in-desc');
+            const customInput = document.getElementById('pr-in-desc-custom');
+            if (PROD_DESC_PRESETS.includes(item.description)) {
+                descSel.value = item.description;
+                customInput.value = '';
+                customInput.classList.add('hidden');
+            } else {
+                descSel.value = 'Custom';
+                customInput.value = item.description || '';
+                customInput.classList.remove('hidden');
+            }
+
+            document.getElementById('pr-in-fy').value = item.financialYears || '2026-2027';
+            document.getElementById('pr-in-remark').value = item.remark || '';
+            renderModuleCustomFormInputs('prod', 'prod-custom-fields-container', item.customFields || {});
+
+            PROD_MONTH_KEYS.forEach(m => {
+                currentProdFormMonths[m] = Number(item[m]) || 0;
+            });
+
+            updateProdYearLabels();
+            onProdMonthSelectorChange();
+            recalcProdFormTotals();
+            document.getElementById('main-workspace')?.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast(`"${item.nomenclature}" အား ပြင်ဆင်ရန် ရွေးချယ်ပြီးပါပြီ`, 'info');
+        }
+
+        function inlineAddProd() {
+            if (!guardWritePermission()) return false;
+            const payload = readProdFormPayload();
+            if (!payload.nomenclature) {
+                showToast('Nomenclature (ပစ္စည်းအမျိုးအမည်) ဖြည့်သွင်းပေးပါ', 'error');
+                return false;
+            }
+            payload._isLatestAdded = true;
+            prodStatementData.forEach(item => { delete item._isLatestAdded; });
+            prodStatementData.unshift(payload);
+            saveSystemState();
+            inlineClearProd(false);
+            initInlineProdControls();
+            renderProdStatement();
+            renderDashboardView();
+            showToast('ထုတ်လုပ်မှုစာရင်းရှင်းတမ်းသစ် ထည့်သွင်းပြီးပါပြီ', 'success');
+            return true;
+        }
+
+        function inlineSaveProd() {
+            if (!guardWritePermission()) return false;
+            const idx = parseInt(document.getElementById('pr-inline-index').value);
+            if (idx < 0 || !prodStatementData[idx]) {
+                showToast('ပြင်ဆင်လိုသော စာရင်းအား ဇယားကွက်အတွင်းမှ Edit ခလုတ်နှိပ်၍ အရင်ရွေးချယ်ပါ', 'error');
+                return false;
+            }
+            const payload = readProdFormPayload();
+            if (!payload.nomenclature) {
+                showToast('Nomenclature (ပစ္စည်းအမျိုးအမည်) ဖြည့်သွင်းပေးပါ', 'error');
+                return false;
+            }
+            prodStatementData[idx] = payload;
+            saveSystemState();
+            inlineClearProd(false);
+            initInlineProdControls();
+            renderProdStatement();
+            renderDashboardView();
+            showToast('ထုတ်လုပ်မှုစာရင်းရှင်းတမ်းအား သိမ်းဆည်း (Save) ပြီးပါပြီ', 'success');
+            return true;
+        }
+
+        function inlineDeleteProd() {
+            const idx = parseInt(document.getElementById('pr-inline-index').value);
+            if (idx < 0 || !prodStatementData[idx]) {
+                showToast('ဖျက်လိုသော စာရင်းအား စာရင်းမှ အရင်ရွေးချယ်ပါ', 'error');
+                return;
+            }
+            confirmDeleteProd(idx, true);
+        }
+
+        function confirmDeleteProd(index, clearInline = false) {
+            if (!guardWritePermission()) return;
+            const item = prodStatementData[index];
+            if (!item) return;
+            openConfirmModal(`"${item.nomenclature}" (${item.financialYears}) စာရင်းကို ဖျက်မည်။ သေချာပါသလား?`, () => {
+                prodStatementData.splice(index, 1);
+                saveSystemState();
+                if (clearInline) inlineClearProd(false);
+                initInlineProdControls();
+                renderProdStatement();
+                renderDashboardView();
+                showToast('ထုတ်လုပ်မှုစာရင်းရှင်းတမ်းအား ဖျက်ကွက်ပြီးပါပြီ', 'error');
+            });
+        }
+
+        function inlineClearProd(notify = true) {
+            document.getElementById('pr-inline-index').value = -1;
+            document.getElementById('pr-in-nomenclature').value = '';
+            document.getElementById('pr-in-au').value = '';
+            const debtYrEl = document.getElementById('pr-in-debt-year');
+            const planYrEl = document.getElementById('pr-in-plan-year');
+            if (debtYrEl) debtYrEl.value = '';
+            if (planYrEl) planYrEl.value = '';
+            document.getElementById('pr-in-debt').value = '';
+            document.getElementById('pr-in-plan').value = '';
+            document.getElementById('pr-in-totalplan').value = '';
+            document.getElementById('pr-in-desc').value = 'GSD';
+            const customInput = document.getElementById('pr-in-desc-custom');
+            if (customInput) {
+                customInput.value = '';
+                customInput.classList.add('hidden');
+            }
+            document.getElementById('pr-in-fy').value = '';
+            document.getElementById('pr-in-remark').value = '';
+            const quickInput = document.getElementById('pr-month-quick-val');
+            if (quickInput) quickInput.value = '';
+            PROD_MONTH_KEYS.forEach(m => {
+                currentProdFormMonths[m] = 0;
+            });
+            document.getElementById('pr-in-total').value = '';
+            updateProdYearLabels();
+            onProdMonthSelectorChange();
+            recalcProdFormTotals();
+            if (notify) showToast('အကွက်များအား ရှင်းလင်းပြီးပါပြီ', 'info');
+        }
+
+        function exportProdExcel() {
+            if (!ensureExcelLibrary()) return;
+            const query = (document.getElementById('prod-search')?.value || '').trim().toLowerCase();
+            const fyFilter = document.getElementById('prod-filter-fy')?.value || 'ALL';
+            const descFilter = document.getElementById('prod-filter-desc')?.value || 'ALL';
+            const nomFilter = document.getElementById('prod-filter-nom')?.value || 'ALL';
+
+            const filteredProd = prodStatementData.filter(item => {
+                const matchesQuery = !query ||
+                                     (item.nomenclature || '').toLowerCase().includes(query) ||
+                                     (item.description || '').toLowerCase().includes(query) ||
+                                     (item.remark || '').toLowerCase().includes(query) ||
+                                     (item.debtYear || '').toLowerCase().includes(query) ||
+                                     (item.planYear || '').toLowerCase().includes(query) ||
+                                     (item.financialYears || '').toLowerCase().includes(query);
+                const matchesFy = fyFilter === 'ALL' || item.financialYears === fyFilter;
+                const matchesDesc = descFilter === 'ALL' || item.description === descFilter;
+                const matchesNom = nomFilter === 'ALL' || item.nomenclature === nomFilter;
+                return matchesQuery && matchesFy && matchesDesc && matchesNom;
+            });
+
+            const exportRows = filteredProd.map((item, i) => ({
+                'Sr': i + 1,
+                'Nomenclature': item.nomenclature,
+                'A/U': item.au,
+                'Debt Yr': item.debtYear || '',
+                'Debt': item.debt2526,
+                'Plan Yr': item.planYear || '',
+                'Plan': item.plan2627,
+                'Total Plan': item.totalPlan,
+                'Description': item.description,
+                'Apr': item.apr,
+                'May': item.may,
+                'Jun': item.jun,
+                'Jul': item.jul,
+                'Aug': item.aug,
+                'Sep': item.sep,
+                'Oct': item.oct,
+                'Nov': item.nov,
+                'Dec': item.dec,
+                'Jan': item.jan,
+                'Feb': item.feb,
+                'Mar': item.mar,
+                'Total': item.total,
+                'Remark': item.remark || '',
+                'Financial_Years': item.financialYears
+            }));
+            const ws = XLSX.utils.json_to_sheet(exportRows.length ? exportRows : [{ 'Remark': 'No records found' }]);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Prod_Statement');
+            saveWorkbookToLocal(wb, `Prod_Statement_${new Date().toISOString().split('T')[0]}.xlsx`, 'ထုတ်လုပ်မှုစာရင်းရှင်းတမ်း Local Excel ဖိုင် သိမ်းဆည်းပြီးပါပြီ');
+        }
+
+        function renderProdStatement() {
+            const thead = document.getElementById('prod-table-thead');
+            const container = document.getElementById('prod-list-container');
+            const footer = document.getElementById('prod-table-footer');
+            const mobileContainer = document.getElementById('prod-mobile-cards');
+            if (!container) return;
+
+            const prodCols = getEffectiveModuleColumns('prod');
+            const totalProdCols = prodCols.visibleBuiltins.length + prodCols.customColumns.length + 2;
+            if (thead) {
+                const builtinThs = prodCols.visibleBuiltins.map(col => {
+                    const idAttr = col.thId ? `id="${col.thId}" ` : '';
+                    if (col.sticky === 'nom') {
+                        return `<th id="pr-th-nom" class="p-2.5 sticky left-12 bg-slate-100 dark:bg-slate-700 z-20">${escapeHtml(col.displayLabel)}</th>`;
+                    }
+                    const alignCls = col.align === 'right' ? 'text-right' : (col.align === 'center' ? 'text-center' : '');
+                    return `<th ${idAttr}class="p-2.5 ${alignCls}">${escapeHtml(col.displayLabel)}</th>`;
+                }).join('');
+                const customThs = prodCols.customColumns.map(col => `<th class="p-2.5 text-blue-700 dark:text-blue-300">${escapeHtml(col.label)}</th>`).join('');
+                thead.innerHTML = `<tr><th id="pr-th-sr" class="p-2.5 text-center sticky left-0 bg-slate-100 dark:bg-slate-700 z-20">Sr</th>${builtinThs}${customThs}<th class="p-2.5 text-center">Function</th></tr>`;
+            }
+
+            updateProdYearLabels();
+
+            const query = (document.getElementById('prod-search')?.value || '').trim().toLowerCase();
+            const fyFilter = document.getElementById('prod-filter-fy')?.value || 'ALL';
+            const descFilter = document.getElementById('prod-filter-desc')?.value || 'ALL';
+            const nomFilter = document.getElementById('prod-filter-nom')?.value || 'ALL';
+
+            const filtered = prodStatementData.filter(item => {
+                const matchesQuery = (item.nomenclature || '').toLowerCase().includes(query) ||
+                                     (item.description || '').toLowerCase().includes(query) ||
+                                     (item.remark || '').toLowerCase().includes(query) ||
+                                     (item.debtYear || '').toLowerCase().includes(query) ||
+                                     (item.planYear || '').toLowerCase().includes(query) ||
+                                     (item.financialYears || '').toLowerCase().includes(query);
+                const matchesFy = fyFilter === 'ALL' || item.financialYears === fyFilter;
+                const matchesDesc = descFilter === 'ALL' || item.description === descFilter;
+                const matchesNom = nomFilter === 'ALL' || item.nomenclature === nomFilter;
+                return matchesQuery && matchesFy && matchesDesc && matchesNom;
+            });
+
+            updateProdSummaryBoxes(filtered);
+            const prodCountEl = document.getElementById('prod-master-count');
+            if (prodCountEl) prodCountEl.textContent = toMyanmarNumerals(filtered.length);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<tr><td colspan="${totalProdCols}" class="text-center py-8 text-slate-400">ထုတ်လုပ်မှုစာရင်းရှင်းတမ်း မရှိသေးပါ</td></tr>`;
+                if (footer) footer.innerHTML = '';
+                if (mobileContainer) {
+                    mobileContainer.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-800 rounded-xl p-6 text-center text-slate-400 border border-slate-200 dark:border-slate-700">ထုတ်လုပ်မှုစာရင်းရှင်းတမ်း မရှိသေးပါ</div>`;
+                }
+                renderPaginationControls('prod-pagination-bar', 'prod', 1, 0, 'မျိုး');
+                return;
+            }
+
+            // Grand Totals across all filtered records
+            const totals = {
+                debt2526: 0, plan2627: 0, totalPlan: 0,
+                apr: 0, may: 0, jun: 0, jul: 0, aug: 0, sep: 0,
+                oct: 0, nov: 0, dec: 0, jan: 0, feb: 0, mar: 0,
+                total: 0
+            };
+            filtered.forEach(item => {
+                totals.debt2526 += Number(item.debt2526) || 0;
+                totals.plan2627 += Number(item.plan2627) || 0;
+                totals.totalPlan += Number(item.totalPlan) || 0;
+                PROD_MONTH_KEYS.forEach(m => { totals[m] += Number(item[m]) || 0; });
+                totals.total += Number(item.total) || 0;
+            });
+
+            const prTotalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+            if (tablePageState.prod > prTotalPages) tablePageState.prod = prTotalPages;
+            const prCurrentPage = tablePageState.prod || 1;
+            const prStartIdx = (prCurrentPage - 1) * ITEMS_PER_PAGE;
+            const paginatedProd = filtered.slice(prStartIdx, prStartIdx + ITEMS_PER_PAGE);
+
+            // Desktop Rows
+            container.innerHTML = paginatedProd.map((item, idx) => {
+                const realIndex = prodStatementData.indexOf(item);
+                const pct = item.totalPlan > 0 ? Math.min(100, Math.round((item.total / item.totalPlan) * 100)) : 0;
+                const isLatest = Boolean(item._isLatestAdded);
+                const isProdHl = typeof isSearchHighlightedRecord === 'function' && isSearchHighlightedRecord('prod', item);
+                const rowHighlightClass = isProdHl
+                    ? 'search-row-highlight'
+                    : (isLatest
+                        ? 'bg-emerald-50/80 dark:bg-emerald-900/25 ring-1 ring-inset ring-emerald-400/60'
+                        : 'hover:bg-blue-50/70 dark:hover:bg-slate-700/60');
+                const stickyBgClass = isProdHl
+                    ? 'bg-amber-100 dark:bg-amber-900/40'
+                    : (isLatest
+                        ? 'bg-emerald-50 dark:bg-slate-800'
+                        : 'bg-white dark:bg-slate-800');
+                const prodCellsMap = {
+                    nomenclature: `<td class="p-2.5 font-bold text-slate-900 dark:text-white sticky left-12 ${stickyBgClass} z-10 pr-nom-cell">${escapeHtml(item.nomenclature)}${isLatest ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">New</span>' : ''}</td>`,
+                    au: `<td class="p-2.5 text-center font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(item.au)}</td>`,
+                    debtYear: `<td class="p-2.5 text-center font-mono text-amber-700 dark:text-amber-300">${escapeHtml(item.debtYear || '-')}</td>`,
+                    debt2526: `<td class="p-2.5 text-right font-semibold text-amber-700 dark:text-amber-300">${formatProdNum(item.debt2526)}</td>`,
+                    planYear: `<td class="p-2.5 text-center font-mono text-blue-700 dark:text-blue-300">${escapeHtml(item.planYear || '-')}</td>`,
+                    plan2627: `<td class="p-2.5 text-right font-semibold text-blue-700 dark:text-blue-300">${formatProdNum(item.plan2627)}</td>`,
+                    totalPlan: `<td class="p-2.5 text-right font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50/40 dark:bg-indigo-900/10">${formatProdNum(item.totalPlan)}</td>`,
+                    description: `<td class="p-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-700 font-semibold text-[11px]">${escapeHtml(item.description)}</span></td>`,
+                    total: `<td class="p-2.5 text-right font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50/40 dark:bg-emerald-900/10" title="ပြီးစီးမှု ${pct}%">${formatProdNum(item.total)}</td>`,
+                    remark: `<td class="p-2.5 text-slate-600 dark:text-slate-400">${escapeHtml(item.remark || '-')}</td>`,
+                    financialYears: `<td class="p-2.5 text-center font-mono font-semibold text-blue-800 dark:text-blue-300">${escapeHtml(item.financialYears)}</td>`
+                };
+                PROD_MONTH_KEYS.forEach(m => {
+                    prodCellsMap[m] = `<td class="p-2.5 text-right">${formatProdNum(item[m])}</td>`;
+                });
+                const builtinTds = prodCols.visibleBuiltins.map(col => prodCellsMap[col.key] || '<td class="p-2.5">-</td>').join('');
+                const customTds = prodCols.customColumns.map(col => {
+                    const rawVal = item.customFields && item.customFields[col.key] !== undefined ? String(item.customFields[col.key]).trim() : '';
+                    return `<td class="p-2.5">${escapeHtml(rawVal || '-')}</td>`;
+                }).join('');
+                return `
+                    <tr onclick="openProdDetailDrawer(${realIndex})" ${isProdHl ? 'data-search-highlighted="true"' : ''} class="${rowHighlightClass} transition text-slate-800 dark:text-slate-200 cursor-pointer">
+                        <td class="p-2.5 text-center font-bold sticky left-0 ${stickyBgClass} z-10">${prStartIdx + idx + 1}</td>
+                        ${builtinTds}
+                        ${customTds}
+                        <td class="p-2.5 text-center space-x-1" onclick="event.stopPropagation()">
+                            <button onclick="selectProdForInlineEdit(${realIndex})" class="role-write-action p-1.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-lg font-bold transition" title="ပြင်ဆင်မည်">✏️</button>
+                            <button onclick="confirmDeleteProd(${realIndex})" class="role-write-action p-1.5 text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-700 rounded-lg transition" title="ဖျက်မည်">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Adjust sticky left offset of Nomenclature column dynamically after Sr No auto-fits
+            requestAnimationFrame(() => {
+                const srTh = document.getElementById('pr-th-sr');
+                const nomTh = document.getElementById('pr-th-nom');
+                if (srTh && nomTh) {
+                    const srWidth = srTh.offsetWidth;
+                    nomTh.style.left = `${srWidth}px`;
+                    document.querySelectorAll('.pr-nom-cell').forEach(cell => {
+                        cell.style.left = `${srWidth}px`;
+                    });
+                }
+            });
+
+            // Table Footer Summary Row (aligned dynamically with visible columns)
+            if (footer) {
+                let firstLabelPlaced = false;
+                const footerBuiltins = prodCols.visibleBuiltins.map(col => {
+                    if (!firstLabelPlaced && (col.key === 'nomenclature' || col.key === 'au' || col.key === 'debtYear')) {
+                        firstLabelPlaced = true;
+                        return `<td class="p-2.5 text-right sticky left-0 bg-slate-100 dark:bg-slate-700 z-10">စုစုပေါင်း:</td>`;
+                    }
+                    if (col.key === 'debt2526') return `<td class="p-2.5 text-right text-amber-700 dark:text-amber-300">${formatProdNum(totals.debt2526)}</td>`;
+                    if (col.key === 'plan2627') return `<td class="p-2.5 text-right text-blue-700 dark:text-blue-300">${formatProdNum(totals.plan2627)}</td>`;
+                    if (col.key === 'totalPlan') return `<td class="p-2.5 text-right text-indigo-700 dark:text-indigo-300">${formatProdNum(totals.totalPlan)}</td>`;
+                    if (col.key === 'total') return `<td class="p-2.5 text-right text-emerald-700 dark:text-emerald-300">${formatProdNum(totals.total)}</td>`;
+                    if (PROD_MONTH_KEYS.includes(col.key)) return `<td class="p-2.5 text-right">${formatProdNum(totals[col.key])}</td>`;
+                    return `<td class="p-2.5"></td>`;
+                }).join('');
+                const footerCustom = prodCols.customColumns.map(() => `<td class="p-2.5"></td>`).join('');
+                footer.innerHTML = `<tr><td class="p-2.5"></td>${footerBuiltins}${footerCustom}<td class="p-2.5"></td></tr>`;
+            }
+
+            // Mobile Cards
+            if (mobileContainer) {
+                mobileContainer.innerHTML = paginatedProd.map((item, idx) => {
+                    const realIndex = prodStatementData.indexOf(item);
+                    const pct = item.totalPlan > 0 ? Math.min(100, Math.round((item.total / item.totalPlan) * 100)) : 0;
+                    const debtYr = item.debtYear || '';
+                    const planYr = item.planYear || '';
+                    const isProdHl = typeof isSearchHighlightedRecord === 'function' && isSearchHighlightedRecord('prod', item);
+                    return `
+                        <div onclick="openProdDetailDrawer(${realIndex})" ${isProdHl ? 'data-search-highlighted="true"' : ''} class="bg-white dark:bg-slate-800 p-3.5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-2.5 cursor-pointer${isProdHl ? ' search-row-highlight' : ''}">
+                            <div class="flex justify-between items-start gap-2">
+                                <div>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">${prStartIdx + idx + 1} &bull; ${item.financialYears}</span>
+                                    <div class="font-bold text-slate-900 dark:text-white text-sm mt-1">${item.nomenclature} <span class="text-slate-400 font-normal text-xs">(${item.au})</span></div>
+                                </div>
+                                <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-700 font-bold text-[11px]">${item.description}</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1.5 text-[11px] bg-slate-50 dark:bg-slate-700/50 p-2 rounded-lg text-center">
+                                <div>
+                                    <span class="block text-slate-400 text-[10px]">${debtYr ? debtYr + ' Debt' : 'Debt'}</span>
+                                    <strong class="text-amber-700 dark:text-amber-300">${formatProdNum(item.debt2526)}</strong>
+                                </div>
+                                <div>
+                                    <span class="block text-slate-400 text-[10px]">${planYr ? planYr + ' Plan' : 'Plan'}</span>
+                                    <strong class="text-blue-700 dark:text-blue-300">${formatProdNum(item.plan2627)}</strong>
+                                </div>
+                                <div>
+                                    <span class="block text-slate-400 text-[10px]">Total Plan</span>
+                                    <strong class="text-indigo-700 dark:text-indigo-300">${formatProdNum(item.totalPlan)}</strong>
+                                </div>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-[11px]">
+                                    <span class="text-slate-500 dark:text-slate-400">Total (Apr-Mar): <strong class="text-emerald-700 dark:text-emerald-300">${formatProdNum(item.total)}</strong></span>
+                                    <span class="font-bold text-emerald-600 dark:text-emerald-400">${pct}%</span>
+                                </div>
+                                <div class="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
+                                    <div class="bg-emerald-600 h-full rounded-full" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+                            ${item.remark ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Remark: ${item.remark}</div>` : ''}
+                            <div class="role-write-action flex justify-end gap-1.5 pt-1 border-t dark:border-slate-700" onclick="event.stopPropagation()">
+                                <button onclick="selectProdForInlineEdit(${realIndex})" class="px-2.5 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 rounded-lg font-bold text-[11px]">✏️ Edit</button>
+                                <button onclick="confirmDeleteProd(${realIndex})" class="px-2.5 py-1 bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 rounded-lg font-bold text-[11px]">🗑️ ဖျက်မည်</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            renderPaginationControls('prod-pagination-bar', 'prod', prCurrentPage, filtered.length, 'မျိုး');
+        }
+
+        // Initialization
+        window.addEventListener('DOMContentLoaded', () => {
+            // Default to Light Mode unless user explicitly chose Dark or System Mode
+            const savedThemeMode = localStorage.getItem('DI_THEME_MODE') || 'light';
+            applyThemeMode(savedThemeMode, false);
+
+            if (window.matchMedia) {
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                    if ((localStorage.getItem('DI_THEME_MODE') || 'light') === 'system') {
+                        applyThemeMode('system', false);
+                    }
+                });
+            }
+            loadSystemState();
+            renderSidebarCustomTables();
+            initFirebaseFirestore();
+            initGoogleSheetsSync();
+
+            // Restore active session if user previously logged in, otherwise show Auth Gateway
+            loadRememberedLoginCredentials();
+            const savedSessionRaw = localStorage.getItem(ACTIVE_AUTH_SESSION_KEY);
+            if (savedSessionRaw) {
+                try {
+                    const parsedSession = JSON.parse(savedSessionRaw);
+                    const freshRecord = userData.find(u => (u?.username || '').trim().toLowerCase() === (parsedSession.username || '').trim().toLowerCase()) || parsedSession;
+                    if (freshRecord && freshRecord.status !== 'Suspended') {
+                        applyUserSession(freshRecord, false);
+                    }
+                } catch (e) {
+                    localStorage.removeItem(ACTIVE_AUTH_SESSION_KEY);
+                }
+            }
+
+            document.addEventListener('click', event => {
+                if (event.target.closest('[data-search-highlighted="true"], .search-row-highlight')) {
+                    if (typeof clearSearchHighlight === 'function') clearSearchHighlight();
+                }
+            }, true);
+            document.addEventListener('click', event => {
+                if (!event.target.closest('#global-search-popover, #global-search-toggle-btn')) {
+                    toggleGlobalSearch(false);
+                }
+            });
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape') {
+                    toggleGlobalSearch(false);
+                    if (document.getElementById('personnel-form-modal')?.classList.contains('hidden')) {
+                        closeCivilianMasterDetailModal();
+                    }
+                    if (document.getElementById('dependent-entry-modal')?.classList.contains('hidden')) {
+                        closeDependentDetailModal();
+                    }
+                }
+            });
+
+            renderDashboardView();
+            updateHeaderBadge();
+            initFloatingScrollButton();
+        });
+
+        // ==========================================
+        // DEPENDENTS (ရဲမေ-မှီခိုသူ ဇနီး-သား/သမီးများစာရင်း)
+        // ==========================================
+        let dependentDetailRecord = null;
+        let dependentEditReturnIndex = null;
+
+        function getDependentDisplayValues(item) {
+            if (!item) return {};
+            const deptVal = getDeptAbbr(item.deptAbbr || item.deptFull || '');
+            const rankVal = getRankAbbr(item.rankAbbr || item.rankFull || '');
+            return {
+                id: item.id || '',
+                rank: rankVal,
+                headName: item.headName || '',
+                dept: deptVal,
+                position: item.position || '',
+                headGender: item.headGender || '',
+                staffType: item.staffType || '',
+                relation: item.relation || '',
+                memberName: item.memberName || '',
+                memberGender: item.memberGender || '',
+                dob: item.dob || '',
+                nrc: item.nrc || '',
+                motherName: item.motherName || '',
+                address: item.address || '',
+                race: item.race || '',
+                religion: item.religion || '',
+                remark: item.remark || ''
+            };
+        }
+
+        function initInlineDependentsControls() {
+            const deptFilter = document.getElementById('dep-filter-dept');
+            const posFilter = document.getElementById('dep-filter-position');
+            const typeFilter = document.getElementById('dep-filter-type');
+            const relFilter = document.getElementById('dep-filter-relation');
+            const addrFilter = document.getElementById('dep-filter-address');
+
+            if (deptFilter) {
+                const prev = deptFilter.value || 'ALL';
+                const depts = [...new Set([
+                    ...(DEPT_MAPPING || []).map(d => d.abbr).filter(Boolean),
+                    ...(dependentsData || []).map(d => getDeptAbbr(d.deptAbbr || d.deptFull || '')).filter(Boolean)
+                ])];
+                deptFilter.innerHTML = `<option value="ALL">ဌာနအားလုံး</option>` + depts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+                deptFilter.value = depts.includes(prev) ? prev : 'ALL';
+            }
+            if (posFilter) {
+                const prev = posFilter.value || 'ALL';
+                const positions = [...new Set([
+                    ...(DEFAULT_POSITION_DEFINITIONS || []),
+                    ...(POSITION_DEFINITIONS || []),
+                    ...(dependentsData || []).map(d => (d.position || '').trim()).filter(Boolean)
+                ])];
+                posFilter.innerHTML = `<option value="ALL">ရာထူးအားလုံး</option>` + positions.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+                posFilter.value = positions.includes(prev) ? prev : 'ALL';
+            }
+            if (typeFilter) {
+                const prev = typeFilter.value || 'ALL';
+                const types = [...new Set([...(staffTypeList || []), ...(dependentsData || []).map(d => (d.staffType || '').trim()).filter(Boolean)])];
+                typeFilter.innerHTML = `<option value="ALL">အမျိုးအစားအားလုံး</option>` + types.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+                typeFilter.value = types.includes(prev) ? prev : 'ALL';
+            }
+            if (relFilter) {
+                const prev = relFilter.value || 'ALL';
+                const baseRelations = (Array.isArray(relationList) && relationList.length) ? relationList : DEFAULT_RELATION_LIST;
+                const relations = [...new Set([...baseRelations, ...(dependentsData || []).map(d => (d.relation || '').trim()).filter(Boolean)])];
+                relFilter.innerHTML = `<option value="ALL">တော်စပ်ပုံအားလုံး</option>` + relations.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+                relFilter.value = relations.includes(prev) ? prev : 'ALL';
+            }
+            if (addrFilter) {
+                const prev = addrFilter.value || 'ALL';
+                const addrs = [...new Set([...(addressTypeList || []), ...(dependentsData || []).map(d => (d.address || '').trim()).filter(Boolean)])];
+                addrFilter.innerHTML = `<option value="ALL">နေရပ်အားလုံး</option>` + addrs.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join('');
+                addrFilter.value = addrs.includes(prev) ? prev : 'ALL';
+            }
+        }
+
+        function getFilteredDependents() {
+            const query = (document.getElementById('dep-search')?.value || '').trim().toLowerCase();
+            const deptFilter = document.getElementById('dep-filter-dept')?.value || 'ALL';
+            const posFilter = document.getElementById('dep-filter-position')?.value || 'ALL';
+            const typeFilter = document.getElementById('dep-filter-type')?.value || 'ALL';
+            const relFilter = document.getElementById('dep-filter-relation')?.value || 'ALL';
+            const addrFilter = document.getElementById('dep-filter-address')?.value || 'ALL';
+
+            return (dependentsData || []).filter(item => {
+                if (!item) return false;
+                const dAbbr = getDeptAbbr(item.deptAbbr || item.deptFull || '');
+                const matchesQuery = !query || [
+                    item.id, item.rankAbbr, item.rankFull, item.headName, dAbbr, item.deptFull,
+                    item.position, item.staffType, item.relation, item.memberName, item.nrc, item.address, item.remark
+                ].some(v => String(v || '').toLowerCase().includes(query));
+                const matchesDept = deptFilter === 'ALL' || dAbbr === deptFilter || (item.deptFull || '') === deptFilter;
+                const matchesPos = posFilter === 'ALL' || (item.position || '').trim() === posFilter;
+                const matchesType = typeFilter === 'ALL' || (item.staffType || '').trim() === typeFilter;
+                const matchesRel = relFilter === 'ALL' || (item.relation || '').trim() === relFilter;
+                const matchesAddr = addrFilter === 'ALL' || (item.address || '').trim() === addrFilter;
+                return matchesQuery && matchesDept && matchesPos && matchesType && matchesRel && matchesAddr;
+            }).sort(compareByRankSeniority);
+        }
+
+        function updateDependentsSummaryBoxes(list = dependentsData) {
+            const recs = Array.isArray(list) ? list : [];
+            const wifeCnt = recs.filter(r => /ဇနီး|ရဲမေ/.test(String(r?.relation || ''))).length;
+            const sonCnt = recs.filter(r => String(r?.relation || '').trim() === 'သား').length;
+            const daughterCnt = recs.filter(r => String(r?.relation || '').trim() === 'သမီး').length;
+
+            const setTxt = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = `${toMyanmarNumerals(val)} ဦး`;
+            };
+            setTxt('dep-sub-total', recs.length);
+            setTxt('dep-sub-wife', wifeCnt);
+            setTxt('dep-sub-son', sonCnt);
+            setTxt('dep-sub-daughter', daughterCnt);
+        }
+
+        function renderDependents() {
+            const thead = document.getElementById('dependents-table-thead');
+            const container = document.getElementById('dependents-list-container');
+            const mobileContainer = document.getElementById('dependents-mobile-cards');
+            if (!container) return;
+
+            const filtered = getFilteredDependents();
+            updateDependentsSummaryBoxes(filtered);
+            const countEl = document.getElementById('dependents-master-count');
+            if (countEl) countEl.textContent = toMyanmarNumerals(filtered.length);
+
+            const depCols = getEffectiveModuleColumns('dependents');
+            const totalCols = depCols.visibleBuiltins.length + depCols.customColumns.length + 2;
+            if (thead) {
+                const builtinThs = depCols.visibleBuiltins.map(col => `<th class="p-3 text-left">${escapeHtml(col.displayLabel)}</th>`).join('');
+                const customThs = depCols.customColumns.map(col => `<th class="p-3 text-left text-blue-700 dark:text-blue-300">${escapeHtml(col.label)}</th>`).join('');
+                thead.innerHTML = `<tr><th class="p-3 text-center">စဉ်</th>${builtinThs}${customThs}<th class="p-3 text-center"></th></tr>`;
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<tr><td colspan="${totalCols}" class="text-center py-8 text-slate-400">ရဲမေ-မှီခိုသူ (ဇနီး-သား/သမီးများစာရင်း) မရှိသေးပါ</td></tr>`;
+                if (mobileContainer) {
+                    mobileContainer.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-800 rounded-xl p-6 text-center text-slate-400 border border-slate-200 dark:border-slate-700">ရဲမေ-မှီခိုသူ (ဇနီး-သား/သမီးများစာရင်း) မရှိသေးပါ</div>`;
+                }
+                renderPaginationControls('dependents-pagination-bar', 'dependents', 1, 0, 'ဦး');
+                return;
+            }
+
+            const totalPages = Math.max(1, Math.ceil(filtered.length / ITEMS_PER_PAGE));
+            if (tablePageState.dependents > totalPages) tablePageState.dependents = totalPages;
+            const currentPage = tablePageState.dependents || 1;
+            const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
+            const paginated = filtered.slice(startIdx, startIdx + ITEMS_PER_PAGE);
+
+            container.innerHTML = paginated.map((item, idx) => {
+                const realIndex = dependentsData.indexOf(item);
+                const valMap = getDependentDisplayValues(item);
+                const builtinTds = depCols.visibleBuiltins.map(col => {
+                    const v = String(valMap[col.key] || '').trim();
+                    const extraCls = col.key === 'memberName' ? 'font-semibold text-slate-900 dark:text-white' : '';
+                    return `<td class="p-3 ${extraCls}">${escapeHtml(v || '-')}</td>`;
+                }).join('');
+                const customTds = depCols.customColumns.map(col => {
+                    const v = item.customFields && item.customFields[col.key] !== undefined ? String(item.customFields[col.key]).trim() : '';
+                    return `<td class="p-3">${escapeHtml(v || '-')}</td>`;
+                }).join('');
+                const isHl = typeof isSearchHighlightedRecord === 'function' && isSearchHighlightedRecord('dependents', item);
+                return `
+                    <tr onclick="openDependentDetailModal(${realIndex})" ${isHl ? 'data-search-highlighted="true"' : ''} class="hover:bg-blue-50/60 dark:hover:bg-slate-700/50 transition text-slate-800 dark:text-slate-200 cursor-pointer${isHl ? ' search-row-highlight' : ''}">
+                        <td class="p-3 text-center font-bold text-slate-600 dark:text-slate-300">${toMyanmarNumerals(startIdx + idx + 1)}</td>
+                        ${builtinTds}
+                        ${customTds}
+                        <td class="p-3 text-center whitespace-nowrap" onclick="event.stopPropagation()">
+                            <div class="inline-flex items-center justify-center gap-1">
+                                <button type="button" onclick="event.stopPropagation(); openDependentForm(${realIndex})" class="role-write-action p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-50 dark:hover:bg-slate-700 rounded-lg transition" title="ပြင်ဆင်ရန်" aria-label="ပြင်ဆင်ရန်">
+                                    <svg class="w-4 h-4 inline-block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
+                                </button>
+                                <button type="button" onclick="event.stopPropagation(); confirmDeleteDependent(${realIndex})" class="role-write-action p-1.5 text-rose-600 hover:text-rose-800 hover:bg-rose-50 dark:hover:bg-slate-700 rounded-lg transition" title="ပယ်ဖျက်မည်" aria-label="ပယ်ဖျက်မည်">
+                                    <svg class="w-4 h-4 inline-block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                </button>
+                                <button type="button" onclick="event.stopPropagation(); openDependentDetailModal(${realIndex})" class="p-1.5 text-slate-600 hover:text-blue-700 dark:text-slate-300 dark:hover:text-blue-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition font-bold" title="အသေးစိတ်ကြည့်ရှုရန်" aria-label="အသေးစိတ်ကြည့်ရှုရန်">
+                                    <svg class="w-4 h-4 inline-block" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (mobileContainer) {
+                mobileContainer.innerHTML = paginated.map((item) => {
+                    const realIndex = dependentsData.indexOf(item);
+                    const valMap = getDependentDisplayValues(item);
+                    const isHl = typeof isSearchHighlightedRecord === 'function' && isSearchHighlightedRecord('dependents', item);
+                    return `
+                        <div onclick="openDependentDetailModal(${realIndex})" ${isHl ? 'data-search-highlighted="true"' : ''} class="bg-white dark:bg-slate-800 p-3.5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-2 cursor-pointer${isHl ? ' search-row-highlight' : ''}">
+                            <div class="flex justify-between items-start gap-2">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-slate-900 dark:text-white text-sm truncate">${escapeHtml(valMap.memberName || '-')}</div>
+                                    <div class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">${escapeHtml(valMap.relation || '-')} · အိမ်ဦးစီး: ${escapeHtml(valMap.rank || '')} ${escapeHtml(valMap.headName || '-')}</div>
+                                </div>
+                                <span class="text-xs font-semibold text-blue-700 dark:text-blue-300 flex-shrink-0">${escapeHtml(valMap.dept || '-')}</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5 text-[11px] bg-slate-50 dark:bg-slate-700/50 p-2 rounded-lg text-slate-700 dark:text-slate-300">
+                                <div>ကိုယ်ပိုင်အမှတ်: <span>${escapeHtml(valMap.id || '-')}</span></div>
+                                <div>မွေးသက္ကရာဇ်: <span>${escapeHtml(valMap.dob || '-')}</span></div>
+                                <div class="col-span-2 truncate">မှတ်ပုံတင်: <span>${escapeHtml(valMap.nrc || '-')}</span></div>
+                            </div>
+                            <div class="flex justify-end items-center gap-1 pt-1 border-t border-slate-100 dark:border-slate-700" onclick="event.stopPropagation()">
+                                <button type="button" onclick="event.stopPropagation(); openDependentForm(${realIndex})" class="role-write-action p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-slate-700 rounded-lg transition" title="ပြင်ဆင်ရန်" aria-label="ပြင်ဆင်ရန်">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10"/></svg>
+                                </button>
+                                <button type="button" onclick="event.stopPropagation(); confirmDeleteDependent(${realIndex})" class="role-write-action p-1.5 text-rose-600 hover:bg-rose-50 dark:hover:bg-slate-700 rounded-lg transition" title="ပယ်ဖျက်မည်" aria-label="ပယ်ဖျက်မည်">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                </button>
+                                <button type="button" onclick="event.stopPropagation(); openDependentDetailModal(${realIndex})" class="p-1.5 text-slate-600 hover:text-blue-700 dark:text-slate-300 dark:hover:text-blue-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition font-bold" title="အသေးစိတ်ကြည့်ရှုရန်" aria-label="အသေးစိတ်ကြည့်ရှုရန်">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            renderPaginationControls('dependents-pagination-bar', 'dependents', currentPage, filtered.length, 'ဦး');
+        }
+
+        function openDependentDetailModal(realIndex) {
+            const item = dependentsData[realIndex];
+            const modal = document.getElementById('dependent-detail-modal');
+            const title = document.getElementById('dependent-detail-title');
+            const fields = document.getElementById('dependent-detail-fields');
+            if (!item || !modal || !title || !fields) return;
+
+            dependentDetailRecord = item;
+            title.textContent = `${item.memberName || item.headName || 'မှီခိုသူ'} - အချက်အလက်အသေးစိတ်`;
+
+            const { builtins, customColumns } = getEffectiveModuleColumns('dependents');
+            const valMap = getDependentDisplayValues(item);
+            const entries = [
+                ...builtins.map(col => ({ label: col.displayLabel, value: valMap[col.key] })),
+                ...customColumns.map(col => ({
+                    label: col.label,
+                    value: (item.customFields && item.customFields[col.key] !== undefined) ? item.customFields[col.key] : ''
+                }))
+            ];
+
+            fields.replaceChildren();
+            entries.forEach(({ label, value }) => {
+                const field = document.createElement('div');
+                field.className = 'min-w-0 rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/50 p-3';
+                const lblEl = document.createElement('span');
+                lblEl.className = 'modal-field-label block text-xs font-bold text-blue-900 dark:text-blue-200 mb-1';
+                lblEl.textContent = label;
+                const valEl = document.createElement('span');
+                valEl.className = 'block text-sm text-slate-900 dark:text-white whitespace-pre-wrap break-words';
+                valEl.textContent = (value === undefined || value === null || String(value).trim() === '') ? '-' : String(value);
+                field.append(lblEl, valEl);
+                fields.appendChild(field);
+            });
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDependentDetailModal() {
+            const modal = document.getElementById('dependent-detail-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            dependentDetailRecord = null;
+        }
+
+        function editDependentFromDetailModal() {
+            if (!guardWritePermission()) return;
+            const idx = dependentsData.indexOf(dependentDetailRecord);
+            if (idx < 0) return;
+            dependentEditReturnIndex = idx;
+            closeDependentDetailModal();
+            openDependentForm(idx);
+        }
+
+        function deleteDependentFromDetailModal() {
+            if (!guardWritePermission()) return;
+            const idx = dependentsData.indexOf(dependentDetailRecord);
+            if (idx < 0) return;
+            confirmDeleteDependent(idx, true);
+        }
+
+        function populateDependentFormDropdowns(staffTypeVal = '') {
+            const deptSel = document.getElementById('dep-in-dept');
+            const posSel = document.getElementById('dep-in-position');
+            const stSel = document.getElementById('dep-in-staff-type');
+            const idList = document.getElementById('dep-head-id-datalist');
+            const relationListEl = document.getElementById('dep-relation-datalist');
+            const addrList = document.getElementById('dep-address-datalist');
+            const raceListEl = document.getElementById('dep-race-datalist');
+            const relListEl = document.getElementById('dep-religion-datalist');
+
+            if (deptSel) {
+                deptSel.innerHTML = (DEPT_MAPPING || []).map(d => `<option value="${escapeHtml(d.abbr)}">${escapeHtml(d.full || d.abbr)}</option>`).join('');
+            }
+            if (posSel) {
+                const positions = [...new Set([...(DEFAULT_POSITION_DEFINITIONS || []), ...(POSITION_DEFINITIONS || [])])];
+                posSel.innerHTML = positions.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+            }
+            if (stSel) {
+                stSel.innerHTML = (staffTypeList || []).map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+                if (staffTypeVal && (staffTypeList || []).includes(staffTypeVal)) stSel.value = staffTypeVal;
+            }
+            syncDependentFormRanks();
+            if (idList) {
+                idList.innerHTML = (personnelData || []).map(p => `<option value="${escapeHtml(p.id || '')}">${escapeHtml(getRankAbbr(p.rankAbbr || p.rankFull))} ${escapeHtml(p.name || '')}</option>`).join('');
+            }
+            if (relationListEl) {
+                const relations = (Array.isArray(relationList) && relationList.length) ? relationList : DEFAULT_RELATION_LIST;
+                relationListEl.innerHTML = relations.map(r => `<option value="${escapeHtml(r)}">`).join('');
+            }
+            if (addrList) {
+                addrList.innerHTML = (addressTypeList || []).map(a => `<option value="${escapeHtml(a)}">`).join('');
+            }
+            if (raceListEl) {
+                raceListEl.innerHTML = (raceList || []).map(r => `<option value="${escapeHtml(r)}">`).join('');
+            }
+            if (relListEl) {
+                relListEl.innerHTML = (religionList || []).map(r => `<option value="${escapeHtml(r)}">`).join('');
+            }
+        }
+
+        function syncDependentFormRanks() {
+            const rankSel = document.getElementById('dep-in-rank');
+            if (!rankSel) return;
+            const prev = rankSel.value;
+            const allRanks = [
+                ...(RANK_DEFINITIONS.officer || []),
+                ...(RANK_DEFINITIONS.soldier || []),
+                ...(RANK_DEFINITIONS.staff || []),
+                ...(RANK_DEFINITIONS.civilian || [])
+            ];
+            rankSel.innerHTML = allRanks.map(r => `<option value="${escapeHtml(r.abbr)}" data-full="${escapeHtml(r.full || r.abbr)}">${escapeHtml(r.abbr)}${r.full && r.full !== r.abbr ? ' (' + escapeHtml(r.full) + ')' : ''}</option>`).join('');
+            if (prev && Array.from(rankSel.options).some(o => o.value === prev)) {
+                rankSel.value = prev;
+            }
+        }
+
+        function autoFillDependentByHeadId() {
+            const idVal = (document.getElementById('dep-in-id')?.value || '').trim().toLowerCase();
+            if (!idVal) return;
+            const matched = (personnelData || []).find(p => String(p.id || '').trim().toLowerCase() === idVal);
+            if (!matched) return;
+            const headNameEl = document.getElementById('dep-in-head-name');
+            const rankSel = document.getElementById('dep-in-rank');
+            const deptSel = document.getElementById('dep-in-dept');
+            const posSel = document.getElementById('dep-in-position');
+            const headGenderSel = document.getElementById('dep-in-head-gender');
+            const stSel = document.getElementById('dep-in-staff-type');
+            const addrEl = document.getElementById('dep-in-address');
+            const raceEl = document.getElementById('dep-in-race');
+            const relEl = document.getElementById('dep-in-religion');
+
+            if (headNameEl && matched.name) headNameEl.value = matched.name;
+            const rankAbbr = getRankAbbr(matched.rankAbbr || matched.rankFull);
+            if (rankSel && rankAbbr) {
+                if (!Array.from(rankSel.options).some(o => o.value === rankAbbr)) {
+                    const opt = document.createElement('option');
+                    opt.value = rankAbbr;
+                    opt.textContent = rankAbbr;
+                    rankSel.appendChild(opt);
+                }
+                rankSel.value = rankAbbr;
+            }
+            const deptAbbr = getDeptAbbr(matched.deptAbbr || matched.deptFull);
+            if (deptSel && deptAbbr && Array.from(deptSel.options).some(o => o.value === deptAbbr)) {
+                deptSel.value = deptAbbr;
+            }
+            const pos = getPersonnelPosition(matched);
+            if (posSel && pos && Array.from(posSel.options).some(o => o.value === pos)) {
+                posSel.value = pos;
+            }
+            if (headGenderSel && matched.gender) headGenderSel.value = matched.gender;
+            if (stSel && matched.staffType && Array.from(stSel.options).some(o => o.value === matched.staffType)) {
+                stSel.value = matched.staffType;
+            }
+            if (addrEl && !addrEl.value && matched.address) addrEl.value = matched.address;
+            if (raceEl && !raceEl.value && matched.race) raceEl.value = matched.race;
+            if (relEl && !relEl.value && matched.religion) relEl.value = matched.religion;
+        }
+
+        function openDependentForm(index = -1) {
+            if (!guardWritePermission()) return;
+            const modal = document.getElementById('dependent-entry-modal');
+            const title = document.getElementById('dependent-form-title');
+            const idxEl = document.getElementById('dep-inline-index');
+            if (!modal || !idxEl) return;
+
+            populateDependentFormDropdowns();
+            const isEdit = Number.isInteger(index) && index >= 0 && !!dependentsData[index];
+            idxEl.value = isEdit ? String(index) : '-1';
+            if (title) {
+                title.textContent = isEdit
+                    ? 'ရဲမေ-မှီခိုသူ (ဇနီး-သား/သမီးများစာရင်း) ပြင်ဆင်ရန်'
+                    : 'ရဲမေ-မှီခိုသူ (ဇနီး-သား/သမီးများစာရင်း) အသစ်ထည့်ရန်';
+            }
+
+            const item = isEdit ? dependentsData[index] : {};
+            document.getElementById('dep-in-id').value = item.id || '';
+            const rankVal = getRankAbbr(item.rankAbbr || item.rankFull || '');
+            const rankSel = document.getElementById('dep-in-rank');
+            if (rankSel) {
+                if (rankVal && !Array.from(rankSel.options).some(o => o.value === rankVal)) {
+                    const opt = document.createElement('option');
+                    opt.value = rankVal;
+                    opt.textContent = rankVal;
+                    rankSel.appendChild(opt);
+                }
+                if (rankVal) rankSel.value = rankVal;
+            }
+            document.getElementById('dep-in-head-name').value = item.headName || '';
+            const deptVal = getDeptAbbr(item.deptAbbr || item.deptFull || '');
+            const deptSel = document.getElementById('dep-in-dept');
+            if (deptSel && deptVal && Array.from(deptSel.options).some(o => o.value === deptVal)) deptSel.value = deptVal;
+            const posSel = document.getElementById('dep-in-position');
+            if (posSel && item.position && Array.from(posSel.options).some(o => o.value === item.position)) posSel.value = item.position;
+            document.getElementById('dep-in-head-gender').value = item.headGender || 'ကျား';
+            const stSel = document.getElementById('dep-in-staff-type');
+            if (stSel && item.staffType && Array.from(stSel.options).some(o => o.value === item.staffType)) stSel.value = item.staffType;
+            document.getElementById('dep-in-relation').value = item.relation || 'ဇနီး';
+            document.getElementById('dep-in-member-name').value = item.memberName || '';
+            document.getElementById('dep-in-member-gender').value = item.memberGender || 'မ';
+            document.getElementById('dep-in-dob').value = item.dob || '';
+            document.getElementById('dep-in-nrc').value = item.nrc || '';
+            document.getElementById('dep-in-mother-name').value = item.motherName || '';
+            document.getElementById('dep-in-address').value = item.address || '';
+            document.getElementById('dep-in-race').value = item.race || '';
+            document.getElementById('dep-in-religion').value = item.religion || '';
+            document.getElementById('dep-in-remark').value = item.remark || '';
+
+            renderModuleCustomFormInputs('dependents', 'dependents-custom-fields-container', item.customFields || {});
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDependentFormModal() {
+            const modal = document.getElementById('dependent-entry-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            dependentEditReturnIndex = null;
+        }
+
+        function saveDependentForm(e) {
+            if (e) e.preventDefault();
+            if (!guardWritePermission()) return false;
+
+            const idx = parseInt(document.getElementById('dep-inline-index')?.value || '-1', 10);
+            const idVal = document.getElementById('dep-in-id').value.trim();
+            const headNameVal = document.getElementById('dep-in-head-name').value.trim();
+            const memberNameVal = document.getElementById('dep-in-member-name').value.trim();
+            if (!idVal || !headNameVal || !memberNameVal) {
+                showToast('ကိုယ်ပိုင်အမှတ်၊ အိမ်ဦးစီးအမည် နှင့် မိသားစုဝင်-အမည် တို့ကို ဖြည့်သွင်းပေးပါ', 'error');
+                return false;
+            }
+
+            const rankSel = document.getElementById('dep-in-rank');
+            const rankAbbrVal = rankSel?.value || '';
+            const rankFullVal = rankSel?.options[rankSel.selectedIndex]?.getAttribute('data-full') || getRankFull(rankAbbrVal);
+            const deptAbbrVal = document.getElementById('dep-in-dept')?.value || '';
+            const deptFullVal = getDeptFull(deptAbbrVal);
+            const isEdit = idx >= 0 && !!dependentsData[idx];
+            const prevCustom = isEdit ? (dependentsData[idx].customFields || {}) : {};
+
+            const record = {
+                id: idVal,
+                rankAbbr: rankAbbrVal,
+                rankFull: rankFullVal,
+                headName: headNameVal,
+                deptAbbr: deptAbbrVal,
+                deptFull: deptFullVal,
+                position: document.getElementById('dep-in-position')?.value || '',
+                headGender: document.getElementById('dep-in-head-gender')?.value || 'ကျား',
+                staffType: document.getElementById('dep-in-staff-type')?.value || '',
+                relation: document.getElementById('dep-in-relation').value.trim(),
+                memberName: memberNameVal,
+                memberGender: document.getElementById('dep-in-member-gender')?.value || 'မ',
+                dob: document.getElementById('dep-in-dob')?.value || '',
+                nrc: document.getElementById('dep-in-nrc').value.trim(),
+                motherName: document.getElementById('dep-in-mother-name').value.trim(),
+                address: document.getElementById('dep-in-address').value.trim(),
+                race: document.getElementById('dep-in-race').value.trim(),
+                religion: document.getElementById('dep-in-religion').value.trim(),
+                remark: document.getElementById('dep-in-remark').value.trim(),
+                customFields: readModuleCustomFormInputs('dependents', 'dependents-custom-fields-container', prevCustom)
+            };
+
+            if (isEdit) {
+                dependentsData[idx] = { ...dependentsData[idx], ...record };
+            } else {
+                dependentsData.unshift(record);
+            }
+
+            saveSystemState();
+            initInlineDependentsControls();
+            renderDependents();
+            renderDashboardView();
+            closeDependentFormModal();
+            showToast(isEdit ? 'ရဲမေ-မှီခိုသူ စာရင်းအား ပြင်ဆင်သိမ်းဆည်းပြီးပါပြီ' : 'ရဲမေ-မှီခိုသူ စာရင်းသစ် ထည့်သွင်းပြီးပါပြီ', 'success');
+            return true;
+        }
+
+        function confirmDeleteDependent(index, closeDetailAfter = false) {
+            if (!guardWritePermission()) return;
+            const item = dependentsData[index];
+            if (!item) return;
+            openConfirmModal(`"${item.memberName || item.headName || '-'}" (${item.relation || '-'}) စာရင်းကို ဖျက်မည်။ သေချာပါသလား?`, () => {
+                dependentsData.splice(index, 1);
+                saveSystemState();
+                initInlineDependentsControls();
+                renderDependents();
+                renderDashboardView();
+                if (closeDetailAfter) closeDependentDetailModal();
+                showToast('ရဲမေ-မှီခိုသူ စာရင်းအား ပယ်ဖျက်ပြီးပါပြီ', 'error');
+            });
+        }
+
+        function exportDependentsExcel() {
+            if (!ensureExcelLibrary()) return;
+            const filtered = getFilteredDependents();
+            const exportRows = filtered.map((item, idx) => {
+                const v = getDependentDisplayValues(item);
+                return {
+                    'စဉ်': idx + 1,
+                    'ကိုယ်ပိုင်အမှတ်': v.id,
+                    'အဆင့်': v.rank,
+                    'အိမ်ဦးစီးအမည်': v.headName,
+                    'ဌာနအမည်': v.dept,
+                    'ရာထူး': v.position,
+                    'အိမ်ဦးစီး-လိင်': v.headGender,
+                    'ဝန်ထမ်းအမျိုးအစား': v.staffType,
+                    'တော်စပ်ပုံ': v.relation,
+                    'မိသားစုဝင်-အမည်': v.memberName,
+                    'မိသားစုဝင်-လိင်': v.memberGender,
+                    'မွေးသက္ကရာဇ်': v.dob,
+                    'နိုင်ငံသားစိစစ်ရေးကတ်အမှတ်': v.nrc,
+                    'အမိအမည်': v.motherName,
+                    'နေရပ်လိပ်စာ': v.address,
+                    'လူမျိုး': v.race,
+                    'ဘာသာ': v.religion,
+                    'မှတ်ချက်': v.remark
+                };
+            });
+            const ws = XLSX.utils.json_to_sheet(exportRows.length ? exportRows : [{ 'မှတ်ချက်': 'စာရင်း မရှိပါ' }]);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Dependents_List');
+            saveWorkbookToLocal(wb, `Dependents_List_${new Date().toISOString().split('T')[0]}.xlsx`, 'ရဲမေ-မှီခိုသူများစာရင်း Excel ဖိုင် သိမ်းဆည်းပြီးပါပြီ');
+        }
+
+        // FLOATING UPWARD / SCROLL-TO-TOP BUTTON LOGIC
+        let lastUpwardScrollTop = 0;
+        function updateFloatingScrollButton() {
+            const btn = document.getElementById('floating-scroll-top-btn');
+            const backBtn = document.getElementById('floating-back-btn');
+            const workspace = document.getElementById('main-workspace');
+            const currentScroll = (workspace ? workspace.scrollTop : 0) || window.pageYOffset || document.documentElement.scrollTop || 0;
+
+            if (btn) {
+                if (currentScroll <= 60) {
+                    // At the top: completely hidden/dimmed
+                    btn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-3', 'scale-90');
+                    btn.classList.remove('opacity-100', 'opacity-35', 'pointer-events-auto', 'translate-y-0', 'scale-100');
+                } else {
+                    // Scrolled down
+                    const isScrollingDown = currentScroll > lastUpwardScrollTop;
+                    btn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-3');
+                    btn.classList.add('pointer-events-auto', 'translate-y-0');
+
+                    if (isScrollingDown) {
+                        // Moving / dragging down: prominently displayed
+                        btn.classList.remove('opacity-35', 'scale-90');
+                        btn.classList.add('opacity-100', 'scale-100');
+                    } else {
+                        // Moving / scrolling up towards top: dimmed
+                        btn.classList.remove('opacity-100');
+                        btn.classList.add('opacity-35', 'scale-90');
+                    }
+                }
+            }
+
+            if (backBtn) {
+                const wsScrollHeight = workspace ? workspace.scrollHeight : document.documentElement.scrollHeight;
+                const wsClientHeight = workspace ? workspace.clientHeight : window.innerHeight;
+                const isAtBottom = wsScrollHeight > wsClientHeight + 20
+                    ? (currentScroll > 20 && (currentScroll + wsClientHeight >= wsScrollHeight - 24))
+                    : false;
+                if (isAtBottom) {
+                    backBtn.classList.remove('opacity-35', 'scale-95');
+                    backBtn.classList.add('opacity-100', 'scale-100');
+                } else {
+                    backBtn.classList.remove('opacity-100', 'scale-100');
+                    backBtn.classList.add('opacity-35', 'scale-95');
+                }
+            }
+            lastUpwardScrollTop = currentScroll;
+        }
+
+        function scrollToTop() {
+            const workspace = document.getElementById('main-workspace');
+            if (workspace) {
+                workspace.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
+            document.body.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(updateFloatingScrollButton, 350);
+        }
+
+        function initFloatingScrollButton() {
+            const workspace = document.getElementById('main-workspace');
+            if (workspace) {
+                workspace.addEventListener('scroll', updateFloatingScrollButton, { passive: true });
+            }
+            window.addEventListener('scroll', updateFloatingScrollButton, { passive: true });
+            document.addEventListener('scroll', updateFloatingScrollButton, { passive: true });
+            updateFloatingScrollButton();
+        }
+    </script>
+</body>
+</html>
