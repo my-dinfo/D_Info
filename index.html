@@ -4491,7 +4491,7 @@ var db = admin.firestore();</pre>
                 if (Array.isArray(parsed.announcementData)) announcementData = parsed.announcementData;
                 if (Array.isArray(parsed.userRoles) && parsed.userRoles.length) userRoles = parsed.userRoles;
                 if (Array.isArray(parsed.userData) && parsed.userData.length) {
-                    userData = parsed.userData;
+                    userData = parsed.userData.map(u => (u && typeof u === 'object') ? { ...u, password: String(u.password ?? '') } : u).filter(Boolean);
                     ensureDefaultOfficialUsers(userData);
                 }
                 if (parsed.tableColumnConfig && typeof parsed.tableColumnConfig === 'object') {
@@ -7217,18 +7217,22 @@ var db = admin.firestore();</pre>
                 }
                 if (Array.isArray(remoteData.userRoles) && remoteData.userRoles.length) userRoles = remoteData.userRoles;
                 if (Array.isArray(remoteData.userData) && remoteData.userData.length) {
-                    const localExtras = (userData || []).filter(lu => {
+                    const prevUsers = Array.isArray(userData) ? userData : [];
+                    const localExtras = prevUsers.filter(lu => {
                         const lEmail = (lu?.username || '').trim().toLowerCase();
                         return lEmail && !remoteData.userData.some(ru => (ru?.username || '').trim().toLowerCase() === lEmail);
                     });
                     userData = remoteData.userData.map(ru => {
+                        if (!ru || typeof ru !== 'object') return ru;
                         const rEmail = (ru?.username || '').trim().toLowerCase();
-                        const localMatch = (userData || []).find(lu => (lu?.username || '').trim().toLowerCase() === rEmail);
-                        if (ru && !ru.password && localMatch?.password) {
-                            return { ...ru, password: localMatch.password };
-                        }
-                        return ru;
-                    }).concat(localExtras);
+                        const localMatch = prevUsers.find(lu => (lu?.username || '').trim().toLowerCase() === rEmail);
+                        const rPass = String(ru.password ?? '').trim();
+                        const lPass = String(localMatch?.password ?? '').trim();
+                        return {
+                            ...ru,
+                            password: rPass || lPass
+                        };
+                    }).filter(Boolean).concat(localExtras);
                     ensureDefaultOfficialUsers(userData);
                 }
                 if (remoteData.tableColumnConfig && typeof remoteData.tableColumnConfig === 'object') {
@@ -7840,6 +7844,15 @@ function doGet(e) {
     const action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : 'ping';
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const stateInfo = readSyncStateSheet(ss);
+    if (action === 'pull_users') {
+      const usersRows = readSheetObjects(ss, 'Users');
+      return jsonResponse({
+        ok: true,
+        updatedAt: stateInfo ? stateInfo.updatedAt : '',
+        fullState: stateInfo && stateInfo.fullState ? { userData: stateInfo.fullState.userData || [] } : null,
+        allSheets: { Users: { rows: usersRows } }
+      });
+    }
     if (action === 'pull') {
       const allSheets = {};
       const sheetOrder = [];
@@ -9645,6 +9658,9 @@ function doGet(e) {
         }
 
         async function pullFromGoogleSheets(notify = true) {
+            if (!notify && (googleSheetsSyncInFlight || hasPendingGoogleSheetsSync)) {
+                return;
+            }
             const webAppUrl = (GOOGLE_SHEETS_CONFIG?.webAppUrl || '').trim();
             if (!webAppUrl) {
                 if (notify) showToast('Google Apps Script Web App URL ထည့်သွင်းချိတ်ဆက်ထားခြင်း မရှိသေးပါ', 'info');
@@ -10114,10 +10130,13 @@ function doGet(e) {
             });
         }
 
+        let loginRemotePrefetchPromise = null;
+
         function mergeRemoteUserAccounts(remoteUsers) {
             if (!Array.isArray(remoteUsers) || !remoteUsers.length) return false;
+            if (!Array.isArray(userData)) userData = [];
             const byEmail = new Map();
-            (userData || []).forEach(u => {
+            userData.forEach(u => {
                 const key = String(u?.username || '').trim().toLowerCase();
                 if (key) byEmail.set(key, u);
             });
@@ -10127,10 +10146,11 @@ function doGet(e) {
                 const rEmail = normalizeAuthIdentifier(ru.username || ru['Email/Username'] || '').toLowerCase();
                 if (!rEmail) return;
                 const localMatch = byEmail.get(rEmail);
+                const rPassStr = String(ru.password ?? '').trim();
                 if (!localMatch) {
                     userData.push({
                         name: ru.name || ru['အမည်'] || rEmail.split('@')[0],
-                        username: ru.username || ru['Email/Username'] || rEmail,
+                        username: String(ru.username || ru['Email/Username'] || rEmail),
                         serviceId: ru.serviceId || ru['Service ID'] || '',
                         staffType: ru.staffType || '',
                         rankAbbr: ru.rankAbbr || '',
@@ -10140,17 +10160,18 @@ function doGet(e) {
                         role: ru.role || ru['Role'] || 'User1',
                         status: ru.status || ru['Status'] || 'Active',
                         regDate: ru.regDate || ru['Reg Date'] || new Date().toISOString().split('T')[0],
-                        password: String(ru.password || ''),
+                        password: rPassStr,
                         authProvider: ru.authProvider || 'signup',
                         firebaseUid: ru.firebaseUid || '',
                         photo: ru.photo || ''
                     });
                     changed = true;
                 } else {
-                    const mergedPass = String(ru.password || '').trim() || String(localMatch.password || '').trim();
+                    const localPassStr = String(localMatch.password ?? '').trim();
+                    const mergedPass = rPassStr || localPassStr;
                     const nextRole = ru.role || localMatch.role;
                     const nextStatus = ru.status || localMatch.status;
-                    if (mergedPass !== (localMatch.password || '') || nextRole !== localMatch.role || nextStatus !== localMatch.status || (ru.firebaseUid && !localMatch.firebaseUid)) {
+                    if (mergedPass !== localPassStr || nextRole !== localMatch.role || nextStatus !== localMatch.status || (ru.firebaseUid && !localMatch.firebaseUid)) {
                         Object.assign(localMatch, {
                             ...ru,
                             username: localMatch.username || ru.username,
@@ -10166,11 +10187,13 @@ function doGet(e) {
             return changed;
         }
 
-        async function fetchRemoteUsersForLogin(timeoutMs = 3500, targetEmailLower = '') {
+        async function fetchRemoteUsersForLogin(timeoutMs = 12000, targetEmailLower = '') {
             if (navigator.onLine === false) return false;
             const cleanTarget = normalizeAuthIdentifier(targetEmailLower).toLowerCase();
+            if (cleanTarget && findMatchingLoginAccount(cleanTarget)) {
+                return true;
+            }
             let updated = false;
-            let resolvedEarly = false;
 
             const tryFirestore = async () => {
                 if (typeof getFirestoreMasterDocRef !== 'function') return false;
@@ -10195,6 +10218,7 @@ function doGet(e) {
                 const abortTimer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
                 try {
                     const sep = webAppUrl.includes('?') ? '&' : '?';
+                    // Wait on in-flight prefetch if one is already running instead of starting duplicate Apps Script execution
                     const res = await fetch(`${webAppUrl}${sep}action=pull&_t=${Date.now()}`, {
                         method: 'GET',
                         redirect: 'follow',
@@ -10220,35 +10244,49 @@ function doGet(e) {
                 return false;
             };
 
-            // Run Firestore + Google Sheets in parallel; return early as soon as target account is found
-            await new Promise(resolve => {
-                const tasks = [tryFirestore(), tryGoogleSheets()];
-                let remaining = tasks.length;
-                const finish = () => {
-                    if (!resolvedEarly) {
-                        resolvedEarly = true;
-                        resolve();
+            if (!loginRemotePrefetchPromise) {
+                loginRemotePrefetchPromise = (async () => {
+                    try {
+                        let resolvedEarly = false;
+                        await new Promise(resolve => {
+                            const tasks = [tryFirestore(), tryGoogleSheets()];
+                            let remaining = tasks.length;
+                            const finish = () => {
+                                if (!resolvedEarly) {
+                                    resolvedEarly = true;
+                                    resolve();
+                                }
+                            };
+                            const overallTimer = setTimeout(finish, timeoutMs);
+                            tasks.forEach(p => {
+                                Promise.resolve(p).then(foundTarget => {
+                                    remaining--;
+                                    if (foundTarget || remaining <= 0) {
+                                        clearTimeout(overallTimer);
+                                        finish();
+                                    }
+                                }).catch(() => {
+                                    remaining--;
+                                    if (remaining <= 0) {
+                                        clearTimeout(overallTimer);
+                                        finish();
+                                    }
+                                });
+                            });
+                        });
+                    } finally {
+                        loginRemotePrefetchPromise = null;
                     }
-                };
-                const overallTimer = setTimeout(finish, timeoutMs);
-                tasks.forEach(p => {
-                    Promise.resolve(p).then(foundTarget => {
-                        remaining--;
-                        if (foundTarget || remaining <= 0) {
-                            clearTimeout(overallTimer);
-                            finish();
-                        }
-                    }).catch(() => {
-                        remaining--;
-                        if (remaining <= 0) {
-                            clearTimeout(overallTimer);
-                            finish();
-                        }
-                    });
-                });
-            });
+                    return updated;
+                })();
+            }
 
-            return updated;
+            return withAuthPromiseTimeout(loginRemotePrefetchPromise, timeoutMs, 'remote/timeout').catch(() => updated);
+        }
+
+        function prefetchRemoteUsersForLogin() {
+            if (navigator.onLine === false || currentSessionUser) return;
+            fetchRemoteUsersForLogin(15000, '').catch(() => {});
         }
 
         function findMatchingLoginAccount(rawEmailLower) {
@@ -10360,26 +10398,27 @@ function doGet(e) {
                                           emailLower.includes('ppa45929');
 
                 let matched = findMatchingLoginAccount(emailLower);
+                const matchedPassStr = String(matched?.password ?? '').trim();
                 const isMasterPassAttempt = passVal === 'admin' || passVal === '123456' || passVal === 'admin123' || passVal === 'password';
-                const hasLocalPassMatch = matched && (
-                    (matched.password && matched.password.trim() === passVal) ||
-                    (!matched.password && (matched.role === 'Admin' || (matched.username || '').toLowerCase() === 'ppa45929@gmail.com') && (isMasterPassAttempt || !passVal))
-                );
+                const hasLocalPassMatch = Boolean(matched && (
+                    (matchedPassStr && matchedPassStr === passVal) ||
+                    (!matchedPassStr && (matched.role === 'Admin' || (matched.username || '').toLowerCase() === 'ppa45929@gmail.com') && (isMasterPassAttempt || !passVal))
+                ));
 
                 // Only fetch remote / try Firebase Auth if local cache did not already verify cleanly
                 let attemptedFbResult = null;
                 let fbAttemptedEmail = '';
                 if (!hasLocalPassMatch && navigator.onLine !== false) {
-                    const needRemoteFetch = !matched || (matched.password && matched.password.trim() !== passVal) || (!matched.password && passVal && !isMasterPassAttempt);
-                    fbAttemptedEmail = matched ? (matched.username || emailVal) : emailVal;
+                    const needRemoteFetch = !matched || (matchedPassStr && matchedPassStr !== passVal) || (!matchedPassStr && passVal && !isMasterPassAttempt);
+                    fbAttemptedEmail = matched ? String(matched.username || emailVal) : emailVal;
                     const tryFbLogin = firebaseAuth && fbAttemptedEmail.includes('@') && passVal
-                        ? withAuthPromiseTimeout(firebaseAuth.signInWithEmailAndPassword(fbAttemptedEmail, passVal), 4000, 'auth/timeout')
+                        ? withAuthPromiseTimeout(firebaseAuth.signInWithEmailAndPassword(fbAttemptedEmail, passVal), 4500, 'auth/timeout')
                             .then(cred => ({ cred, err: null }))
                             .catch(err => ({ cred: null, err }))
                         : Promise.resolve(null);
 
                     const [_, fbRes] = await Promise.all([
-                        needRemoteFetch ? fetchRemoteUsersForLogin(3500, emailLower) : Promise.resolve(false),
+                        needRemoteFetch ? fetchRemoteUsersForLogin(12000, emailLower) : Promise.resolve(false),
                         tryFbLogin
                     ]);
                     attemptedFbResult = fbRes;
@@ -10401,6 +10440,7 @@ function doGet(e) {
                             authProvider: 'firebase',
                             firebaseUid: fbCred.user.uid
                         };
+                        if (!Array.isArray(userData)) userData = [];
                         userData.push(matched);
                         saveSystemState();
                     } else if (matched && fbCred && fbCred.user && passVal) {
@@ -10410,7 +10450,7 @@ function doGet(e) {
                     }
                 } else if (matched && navigator.onLine !== false) {
                     // Refresh remote roles/accounts silently in background without blocking fast login
-                    fetchRemoteUsersForLogin(3500, emailLower).catch(() => {});
+                    prefetchRemoteUsersForLogin();
                 }
 
                 if (!matched) {
@@ -10426,7 +10466,7 @@ function doGet(e) {
                     return;
                 }
 
-                const storedPass = (matched.password || '').trim();
+                const storedPass = String(matched.password ?? '').trim();
                 const isMatchedAdmin = matched.role === 'Admin' || (matched.username || '').toLowerCase() === 'ppa45929@gmail.com';
 
                 if (storedPass && !passVal) {
@@ -10523,121 +10563,160 @@ function doGet(e) {
         function handleAccountSignUp(e) {
             if (e && e.preventDefault) e.preventDefault();
             setAuthGatewayError('');
-            const nameVal = (document.getElementById('signup-name')?.value || '').trim();
-            const serviceIdVal = (document.getElementById('signup-service-id')?.value || '').trim();
-            const rawStaffType = document.getElementById('signup-staff-type')?.value || '';
-            const customStaffTypeVal = (document.getElementById('signup-staff-type-custom')?.value || '').trim();
-            const staffTypeVal = rawStaffType === 'Custom' ? (customStaffTypeVal || 'Custom') : rawStaffType;
-
-            const rankSel = document.getElementById('signup-rank');
-            const rawRankVal = rankSel?.value || '';
-            const customRankVal = (document.getElementById('signup-rank-custom')?.value || '').trim();
-            const rankAbbrVal = rawRankVal === 'CUSTOM' ? (customRankVal || 'Custom') : rawRankVal;
-            const rankFullVal = rawRankVal === 'CUSTOM'
-                ? (customRankVal || 'Custom')
-                : (rankSel?.options[rankSel.selectedIndex]?.getAttribute('data-full') || rankAbbrVal || '');
-
-            const rawDeptSel = document.getElementById('signup-dept')?.value || 'ဌနခ';
-            const customDeptVal = (document.getElementById('signup-dept-custom')?.value || '').trim();
-            const deptAbbrVal = rawDeptSel === 'CUSTOM' ? (customDeptVal || 'Custom') : (rawDeptSel || 'ဌနခ');
-            let emailVal = normalizeAuthIdentifier(document.getElementById('signup-email')?.value || '');
-            let emailLower = emailVal.toLowerCase();
-            const isPrimaryAdmin = emailLower === 'ppa45929@gmail.com' || emailLower === 'admin' || emailLower === 'ppa45929';
-            const roleSelVal = document.getElementById('signup-role')?.value || 'User1';
-            const selectedRole = isPrimaryAdmin ? 'Admin' : roleSelVal;
-            const passVal = (document.getElementById('signup-password')?.value || '').trim();
-            const confirmVal = (document.getElementById('signup-password-confirm')?.value || '').trim();
-
-            if (!nameVal) {
-                const msg = 'အမည် (Name) ထည့်သွင်းပါ';
-                setAuthGatewayError(msg);
-                showToast(msg, 'error');
-                document.getElementById('signup-name')?.focus();
-                return;
+            const signupBtn = document.getElementById('auth-signup-submit-btn');
+            const origSignupText = signupBtn ? signupBtn.textContent : 'Sign Up';
+            if (signupBtn) {
+                signupBtn.disabled = true;
+                signupBtn.textContent = 'Creating...';
             }
-            if (!emailVal || /\s/.test(emailVal) || (emailVal.includes('@') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal))) {
-                const msg = !emailVal ? 'အီးမေးလ် သို့မဟုတ် အကောင့်အမည် ထည့်သွင်းပါ' : 'မှန်ကန်သော Email / Account ပုံစံ ထည့်သွင်းပါ';
-                setAuthGatewayError(msg);
-                showToast(msg, 'error');
-                document.getElementById('signup-email')?.focus();
-                return;
-            }
-            if (!passVal) {
-                const msg = 'စကားဝှက် ထည့်သွင်းပါ';
-                setAuthGatewayError(msg);
-                showToast(msg, 'error');
-                document.getElementById('signup-password')?.focus();
-                return;
-            }
-            if (passVal !== confirmVal) {
-                const msg = 'စကားဝှက် နှစ်ခု တူညီမှု မရှိပါ';
-                setAuthGatewayError(msg);
-                showToast(msg, 'error');
-                document.getElementById('signup-password-confirm')?.focus();
-                return;
-            }
-            setAuthGatewayError('');
+            try {
+                if (!Array.isArray(userData)) userData = [];
+                const nameVal = (document.getElementById('signup-name')?.value || '').trim();
+                const serviceIdVal = (document.getElementById('signup-service-id')?.value || '').trim();
+                const rawStaffType = document.getElementById('signup-staff-type')?.value || '';
+                const customStaffTypeVal = (document.getElementById('signup-staff-type-custom')?.value || '').trim();
+                const staffTypeVal = rawStaffType === 'Custom' ? (customStaffTypeVal || 'Custom') : rawStaffType;
 
-            const existingIdx = userData.findIndex(u => {
-                const uEmail = (u?.username || '').trim().toLowerCase();
-                const uId = (u?.serviceId || '').trim().toLowerCase();
-                if (uEmail === emailLower || (serviceIdVal && uId === serviceIdVal.toLowerCase())) return true;
-                if (isPrimaryAdmin && uEmail === 'ppa45929@gmail.com') return true;
-                return false;
-            });
-            if (existingIdx >= 0) {
-                const msg = 'ဤ Email / Account ဖြင့် မှတ်ပုံတင်ပြီးသား ဖြစ်နေပါသည် — Account Login မှ ဝင်ရောက်ပါ';
-                setAuthGatewayError(msg);
-                showToast(msg, 'error');
-                return;
-            }
+                const rankSel = document.getElementById('signup-rank');
+                const rawRankVal = rankSel?.value || '';
+                const customRankVal = (document.getElementById('signup-rank-custom')?.value || '').trim();
+                const rankAbbrVal = rawRankVal === 'CUSTOM' ? (customRankVal || 'Custom') : rawRankVal;
+                const rankFullVal = rawRankVal === 'CUSTOM'
+                    ? (customRankVal || 'Custom')
+                    : (rankSel?.options?.[rankSel.selectedIndex]?.getAttribute('data-full') || rankAbbrVal || '');
 
-            const deptFullVal = rawDeptSel === 'CUSTOM'
-                ? (customDeptVal || 'Custom')
-                : (DEPT_MAPPING.find(d => d.abbr === deptAbbrVal)?.full || deptAbbrVal);
-            const todayStr = new Date().toISOString().split('T')[0];
-            const displayPrefix = [rankAbbrVal, nameVal].filter(Boolean).join(' ');
+                const rawDeptSel = document.getElementById('signup-dept')?.value || 'ဌနခ';
+                const customDeptVal = (document.getElementById('signup-dept-custom')?.value || '').trim();
+                const deptAbbrVal = rawDeptSel === 'CUSTOM' ? (customDeptVal || 'Custom') : (rawDeptSel || 'ဌနခ');
+                let emailVal = normalizeAuthIdentifier(document.getElementById('signup-email')?.value || '');
+                if (emailVal.includes('@')) emailVal = emailVal.replace(/\s+/g, '');
+                let emailLower = emailVal.toLowerCase();
+                const isPrimaryAdmin = emailLower === 'ppa45929@gmail.com' || emailLower === 'admin' || emailLower === 'ppa45929';
+                const roleSelVal = document.getElementById('signup-role')?.value || 'User1';
+                const selectedRole = isPrimaryAdmin ? 'Admin' : roleSelVal;
+                const passVal = String(document.getElementById('signup-password')?.value || '').trim();
+                const confirmVal = String(document.getElementById('signup-password-confirm')?.value || '').trim();
 
-            const newUserRecord = {
-                name: serviceIdVal ? `${displayPrefix} (${serviceIdVal})` : (displayPrefix || nameVal),
-                username: emailVal,
-                serviceId: serviceIdVal,
-                staffType: staffTypeVal,
-                rankAbbr: rankAbbrVal,
-                rankFull: rankFullVal,
-                deptAbbr: deptAbbrVal,
-                deptFull: deptFullVal,
-                role: selectedRole,
-                status: 'Active',
-                regDate: todayStr,
-                password: passVal,
-                authProvider: 'signup',
-                isCustomized: true
-            };
+                if (!nameVal) {
+                    const msg = 'အမည် (Name) ထည့်သွင်းပါ';
+                    setAuthGatewayError(msg);
+                    showToast(msg, 'error');
+                    document.getElementById('signup-name')?.focus();
+                    return;
+                }
+                if (!emailVal || (emailVal.includes('@') && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal))) {
+                    const msg = !emailVal ? 'အီးမေးလ် သို့မဟုတ် အကောင့်အမည် ထည့်သွင်းပါ' : 'မှန်ကန်သော Email / Account ပုံစံ ထည့်သွင်းပါ';
+                    setAuthGatewayError(msg);
+                    showToast(msg, 'error');
+                    document.getElementById('signup-email')?.focus();
+                    return;
+                }
+                if (!passVal) {
+                    const msg = 'စကားဝှက် ထည့်သွင်းပါ';
+                    setAuthGatewayError(msg);
+                    showToast(msg, 'error');
+                    document.getElementById('signup-password')?.focus();
+                    return;
+                }
+                if (passVal !== confirmVal) {
+                    const msg = 'စကားဝှက် နှစ်ခု တူညီမှု မရှိပါ';
+                    setAuthGatewayError(msg);
+                    showToast(msg, 'error');
+                    document.getElementById('signup-password-confirm')?.focus();
+                    return;
+                }
+                setAuthGatewayError('');
 
-            userData.push(newUserRecord);
-            showToast('အကောင့်အသစ် အောင်မြင်စွာ ဖွင့်ပြီးပါပြီ', 'success');
-            saveRememberedLoginCredentials(emailVal, passVal, true);
-            saveSystemState();
-            syncToFirebaseFirestore(`user_signup:${emailLower}`);
-            applyUserSession(newUserRecord, true);
-            if (navigator.onLine !== false) {
-                syncToGoogleSheets(`user_signup:${emailLower}`, false);
-            }
+                const existingIdx = userData.findIndex(u => {
+                    const uEmail = (u?.username || '').trim().toLowerCase();
+                    const uId = (u?.serviceId || '').trim().toLowerCase();
+                    if (uEmail === emailLower || (serviceIdVal && uId === serviceIdVal.toLowerCase())) return true;
+                    if (isPrimaryAdmin && uEmail === 'ppa45929@gmail.com') return true;
+                    return false;
+                });
 
-            if (firebaseAuth && navigator.onLine !== false && emailVal.includes('@') && passVal.length >= 6) {
-                firebaseAuth.createUserWithEmailAndPassword(emailVal, passVal)
-                    .then(cred => {
-                        if (cred && cred.user) {
-                            newUserRecord.firebaseUid = cred.user.uid;
-                            if (currentSessionUser && (currentSessionUser.username || '').toLowerCase() === emailLower) {
-                                currentSessionUser.firebaseUid = cred.user.uid;
-                                localStorage.setItem(ACTIVE_AUTH_SESSION_KEY, JSON.stringify(currentSessionUser));
-                            }
-                            saveSystemState();
+                let signedUpRecord = null;
+                if (existingIdx >= 0) {
+                    const existingUser = userData[existingIdx];
+                    const existingPass = String(existingUser?.password ?? '').trim();
+                    // Allow activating a pre-seeded/imported account that had no password set yet
+                    if (!existingPass && existingUser?.role !== 'Admin') {
+                        existingUser.name = existingUser.name || nameVal;
+                        existingUser.password = passVal;
+                        existingUser.authProvider = 'signup';
+                        existingUser.status = existingUser.status === 'Suspended' ? 'Suspended' : 'Active';
+                        if (existingUser.status === 'Suspended') {
+                            const msg = 'ဤအကောင့်အား Admin မှ ယာယီပိတ်ထားပါသည် (Suspended)';
+                            setAuthGatewayError(msg);
+                            showToast(msg, 'error');
+                            return;
                         }
-                    })
-                    .catch(() => {});
+                        signedUpRecord = existingUser;
+                    } else {
+                        const msg = 'ဤ Email / Account ဖြင့် မှတ်ပုံတင်ပြီးသား ဖြစ်နေပါသည် — Account Login မှ ဝင်ရောက်ပါ';
+                        setAuthGatewayError(msg);
+                        showToast(msg, 'error');
+                        return;
+                    }
+                } else {
+                    const deptFullVal = rawDeptSel === 'CUSTOM'
+                        ? (customDeptVal || 'Custom')
+                        : (DEPT_MAPPING.find(d => d.abbr === deptAbbrVal)?.full || deptAbbrVal);
+                    const todayStr = new Date().toISOString().split('T')[0];
+                    const displayPrefix = [rankAbbrVal, nameVal].filter(Boolean).join(' ');
+
+                    signedUpRecord = {
+                        name: serviceIdVal ? `${displayPrefix} (${serviceIdVal})` : (displayPrefix || nameVal),
+                        username: emailVal,
+                        serviceId: serviceIdVal,
+                        staffType: staffTypeVal,
+                        rankAbbr: rankAbbrVal,
+                        rankFull: rankFullVal,
+                        deptAbbr: deptAbbrVal,
+                        deptFull: deptFullVal,
+                        role: selectedRole,
+                        status: 'Active',
+                        regDate: todayStr,
+                        password: passVal,
+                        authProvider: 'signup',
+                        isCustomized: true
+                    };
+                    userData.push(signedUpRecord);
+                }
+
+                showToast('အကောင့်အသစ် အောင်မြင်စွာ ဖွင့်ပြီးပါပြီ', 'success');
+                saveRememberedLoginCredentials(emailVal, passVal, true);
+                saveSystemState(true);
+                clearTimeout(autoSyncDebounceTimer);
+                syncToFirebaseFirestore(`user_signup:${emailLower}`);
+                applyUserSession(signedUpRecord, true);
+                if (navigator.onLine !== false) {
+                    syncToGoogleSheets(`user_signup:${emailLower}`, false);
+                }
+
+                if (firebaseAuth && navigator.onLine !== false && emailVal.includes('@') && passVal.length >= 6) {
+                    firebaseAuth.createUserWithEmailAndPassword(emailVal, passVal)
+                        .then(cred => {
+                            if (cred && cred.user) {
+                                signedUpRecord.firebaseUid = cred.user.uid;
+                                if (currentSessionUser && (currentSessionUser.username || '').toLowerCase() === emailLower) {
+                                    currentSessionUser.firebaseUid = cred.user.uid;
+                                    localStorage.setItem(ACTIVE_AUTH_SESSION_KEY, JSON.stringify(currentSessionUser));
+                                }
+                                saveSystemState(true);
+                            }
+                        })
+                        .catch(() => {});
+                }
+            } catch (err) {
+                const msg = `အကောင့်သစ်ဖွင့်ရာတွင် အမှားဖြစ်ပေါ်ပါသည် (${String(err?.message || err || 'Unknown error').slice(0, 60)})`;
+                setAuthGatewayError(msg);
+                showToast(msg, 'error');
+            } finally {
+                if (signupBtn) {
+                    signupBtn.disabled = false;
+                    signupBtn.textContent = origSignupText;
+                }
             }
         }
 
@@ -17422,82 +17501,3 @@ function doGet(e) {
                 fyFilterSel.value = curFy;
             }
 
-            if (descFilterSel) {
-                const curDesc = descFilterSel.value || 'ALL';
-                const uniqueDescs = [...new Set([...PROD_DESC_PRESETS, ...prodStatementData.map(p => p.description).filter(Boolean)])];
-                descFilterSel.innerHTML = `<option value="ALL">By Description</option>` + uniqueDescs.map(d => `<option value="${d}">${d}</option>`).join('');
-                descFilterSel.value = curDesc;
-            }
-
-            if (nomFilterSel) {
-                const curNom = nomFilterSel.value || 'ALL';
-                const uniqueNoms = [...new Set(prodStatementData.map(p => p.nomenclature).filter(Boolean))];
-                nomFilterSel.innerHTML = `<option value="ALL">By Nomenclature</option>` + uniqueNoms.map(n => `<option value="${n}">${n}</option>`).join('');
-                nomFilterSel.value = curNom;
-            }
-
-            updateProdYearLabels();
-            onProdMonthSelectorChange();
-            recalcProdFormTotals();
-        }
-
-        function updateProdSummaryBoxes(list = prodStatementData) {
-            const totalItems = list.length;
-            const sumDebt = list.reduce((acc, item) => acc + (Number(item.debt2526) || 0), 0);
-            const sumPlan = list.reduce((acc, item) => acc + (Number(item.plan2627) || 0), 0);
-            const sumTotalPlan = list.reduce((acc, item) => acc + (Number(item.totalPlan) || 0), 0);
-            const sumTotal = list.reduce((acc, item) => acc + (Number(item.total) || 0), 0);
-
-            const elItems = document.getElementById('pr-sub-items');
-            const elDebt = document.getElementById('pr-sub-debt');
-            const elPlan = document.getElementById('pr-sub-plan');
-            const elTotPlan = document.getElementById('pr-sub-totalplan');
-            const elAch = document.getElementById('pr-sub-achieved');
-
-            if (elItems) elItems.textContent = String(totalItems);
-            if (elDebt) elDebt.textContent = formatProdNum(sumDebt);
-            if (elPlan) elPlan.textContent = formatProdNum(sumPlan);
-            if (elTotPlan) elTotPlan.textContent = formatProdNum(sumTotalPlan);
-            if (elAch) elAch.textContent = formatProdNum(sumTotal);
-        }
-
-        function readProdFormPayload() {
-            const nomenclature = document.getElementById('pr-in-nomenclature').value.trim();
-            const au = document.getElementById('pr-in-au').value.trim() || 'Nos';
-            const debtYear = document.getElementById('pr-in-debt-year')?.value.trim() || '';
-            const debt2526 = parseFloat(document.getElementById('pr-in-debt').value) || 0;
-            const planYear = document.getElementById('pr-in-plan-year')?.value.trim() || '';
-            const plan2627 = parseFloat(document.getElementById('pr-in-plan').value) || 0;
-            const totalPlan = debt2526 + plan2627;
-
-            const descSelVal = document.getElementById('pr-in-desc').value;
-            const descCustomVal = document.getElementById('pr-in-desc-custom').value.trim();
-            const description = descSelVal === 'Custom' ? (descCustomVal || 'Custom') : descSelVal;
-
-            const financialYears = document.getElementById('pr-in-fy').value.trim() || '2026-2027';
-            const remark = document.getElementById('pr-in-remark').value.trim();
-
-            const monthsObj = {};
-            let total = 0;
-            PROD_MONTH_KEYS.forEach(m => {
-                const val = parseFloat(currentProdFormMonths[m]) || 0;
-                monthsObj[m] = val;
-                total += val;
-            });
-
-            const editIdx = Number.parseInt(document.getElementById('pr-inline-index')?.value, 10);
-            const existingCustom = (editIdx >= 0 && prodStatementData[editIdx]?.customFields) ? prodStatementData[editIdx].customFields : {};
-
-            return {
-                nomenclature,
-                au,
-                debtYear,
-                debt2526,
-                planYear,
-                plan2627,
-                totalPlan,
-                description,
-                ...monthsObj,
-                total,
-                remark,
-                financialYears,
