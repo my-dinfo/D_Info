@@ -614,6 +614,7 @@
             font-weight: 700 !important;
         }
         #floating-scroll-top-btn,
+        #floating-scroll-bottom-btn,
         #floating-back-btn {
             width: 36px !important;
             height: 36px !important;
@@ -629,6 +630,15 @@
             justify-content: center !important;
             box-sizing: border-box !important;
             aspect-ratio: 1 / 1 !important;
+            background-color: #ffffff !important;
+            color: #000000 !important;
+            border-color: #cbd5e1 !important;
+        }
+        #floating-scroll-top-btn:hover,
+        #floating-scroll-bottom-btn:hover,
+        #floating-back-btn:hover {
+            background-color: #f1f5f9 !important;
+            color: #000000 !important;
         }
         table td button {
             padding-top: 0.15rem !important;
@@ -932,11 +942,15 @@
                     </button>
                 </div>
 
-                <!-- Google Sheets Up/Down Sync Popup Trigger Icon (Admin Only) -->
-                <div id="gsheets-sync-indicator" title="Google Sheets Sync (Send / Get Data)" class="hidden items-center justify-center w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 shadow-sm transition cursor-pointer" onclick="toggleHeaderGoogleSheetsPopup(event)">
+                <!-- Google Sheets Sync Trigger Icon (Admin: Send/Get Data Popup, User 1-3: Curved Arrow Get Data) -->
+                <div id="gsheets-sync-indicator" title="Google Sheets Sync (Get Data)" class="hidden items-center justify-center w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 shadow-sm transition cursor-pointer" onclick="toggleHeaderGoogleSheetsPopup(event)">
                     <svg id="gsheets-sync-icon" class="w-5 h-5 text-slate-300 transition-colors" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M7 16V4m0 0L3 8m4-4l4 4"/>
                         <path d="M17 8v12m0 0l4-4m-4 4l-4-4"/>
+                    </svg>
+                    <svg id="gsheets-sync-curved-icon" class="w-5 h-5 text-slate-300 transition-colors hidden" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/>
+                        <path d="M21 3v5h-5"/>
                     </svg>
                 </div>
             </div>
@@ -975,7 +989,7 @@
 
             <!-- DASHBOARD TAB -->
             <section id="dashboard-tab" class="tab-content space-y-5">
-                <div id="dashboard-announcement" class="hidden bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-xl shadow-sm border border-blue-200 dark:border-blue-900/60">
+                <div id="dashboard-announcement" onclick="switchTab('announcement')" title="Announcement မျက်နှာပြင်သို့ သွားရန် နှိပ်ပါ" class="hidden bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-xl shadow-sm border border-blue-200 dark:border-blue-900/60 cursor-pointer hover:border-blue-400 dark:hover:border-blue-500 transition">
                     <div class="flex flex-wrap items-start justify-between gap-2">
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center gap-2 mb-1.5">
@@ -1046,16 +1060,15 @@
 
                 <!-- Department-Wise Personnel Composition Chart -->
                 <div class="bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3">
-                    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-3">
                         <div>
-                            <h3 class="font-bold text-slate-900 dark:text-white text-xs">📊 ဌာနလိုက် အရာရှိ-စစ်သည်-ဝန်ထမ်း အင်အားနှင့်အချိုးအစား</h3>
-                            <p class="text-slate-500 dark:text-slate-400">ဦးရေနှင့် ရာခိုင်နှုန်းသည် သက်ဆိုင်ရာဝန်ထမ်းအုပ်စု၏ စုစုပေါင်းအင်အားအပေါ် မူတည်ပါသည်။</p>
+                            <h3 onclick="navigateFromDashboardToNameListMaster('')" title="Name List Master မျက်နှာပြင်သို့ သွားရန် နှိပ်ပါ" class="font-bold text-slate-900 dark:text-white text-xs cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 transition">📊 ဌာနလိုက် အရာရှိ-စစ်သည်-ဝန်ထမ်း အင်အားနှင့်အချိုးအစား</h3>
                         </div>
                         <div class="flex flex-wrap gap-3">
-                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>အရာရှိ</span>
-                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>စစ်သည်</span>
-                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>အမြဲတမ်းဝန်ထမ်း</span>
-                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>အရပ်သားဝန်ထမ်း</span>
+                            <span onclick="navigateFromDashboardToNameListMaster('အရာရှိ')" class="inline-flex items-center gap-1.5 cursor-pointer hover:text-blue-600 transition"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>အရာရှိ</span>
+                            <span onclick="navigateFromDashboardToNameListMaster('စစ်သည်')" class="inline-flex items-center gap-1.5 cursor-pointer hover:text-amber-600 transition"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>စစ်သည်</span>
+                            <span onclick="navigateFromDashboardToNameListMaster('အမြဲတမ်းဝန်ထမ်း')" class="inline-flex items-center gap-1.5 cursor-pointer hover:text-emerald-600 transition"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>အမြဲတမ်းဝန်ထမ်း</span>
+                            <span onclick="navigateFromDashboardToNameListMaster('အရပ်သားဝန်ထမ်း')" class="inline-flex items-center gap-1.5 cursor-pointer hover:text-purple-600 transition"><span class="w-2.5 h-2.5 rounded-full bg-purple-600"></span>အရပ်သားဝန်ထမ်း</span>
                         </div>
                     </div>
                     <div id="dashboard-personnel-composition-chart" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5"></div>
@@ -1065,9 +1078,9 @@
                 <div class="bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-4">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-200 dark:border-slate-700 pb-3">
                         <div>
-                            <h3 class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm">📊 ဌာနအလိုက် အရာရှိ၊ စစ်သည် အင်အားစာရင်းနှင့် လုံခြုံရေးအင်အားအချိုးအစား(%)</h3>
+                            <h3 onclick="switchTab('duty')" title="လုံခြုံရေးတာဝန်အမည်စာရင်း မျက်နှာပြင်သို့ သွားရန် နှိပ်ပါ" class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 transition">📊 ဌာနအလိုက် အရာရှိ၊ စစ်သည် အင်အားစာရင်းနှင့် လုံခြုံရေးအင်အားအချိုးအစား(%)</h3>
                         </div>
-                        <div class="flex flex-wrap gap-2.5 text-[11px] font-semibold">
+                        <div onclick="switchTab('duty')" class="flex flex-wrap gap-2.5 text-[11px] font-semibold cursor-pointer">
                             <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-xs inline-block" style="background:#ffc000;"></span>အရာရှိ</span>
                             <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-xs inline-block" style="background:#70ad47;"></span>စစ်သည်</span>
                             <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-xs inline-block" style="background:#2563eb;"></span>တပ်တွင်းလုံခြုံရေး</span>
@@ -1080,16 +1093,16 @@
 
                 <!-- 3 Breakdown Cards -->
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                    <div class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3">
-                        <h3 class="font-bold text-slate-900 dark:text-white text-xs border-b dark:border-slate-700 pb-2">🏢 ဌာနအလိုက်အင်အားစာရင်း</h3>
+                    <div onclick="navigateFromDashboardToNameListMaster('')" title="Name List Master မျက်နှာပြင်သို့ သွားရန် နှိပ်ပါ" class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3 cursor-pointer hover:border-blue-400 dark:hover:border-blue-500 transition">
+                        <h3 class="font-bold text-slate-900 dark:text-white text-xs border-b dark:border-slate-700 pb-2 hover:text-blue-600 dark:hover:text-blue-400 transition">🏢 ဌာနအလိုက်အင်အားစာရင်း</h3>
                         <div id="dashboard-dept-chart" class="space-y-2.5 text-xs"></div>
                     </div>
-                    <div class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3">
-                        <h3 class="font-bold text-slate-900 dark:text-white text-xs border-b dark:border-slate-700 pb-2">🛡️ ဌာနအလိုက် လုံခြုံရေးတာဝန်</h3>
+                    <div onclick="switchTab('duty')" title="လုံခြုံရေးတာဝန်အမည်စာရင်း မျက်နှာပြင်သို့ သွားရန် နှိပ်ပါ" class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3 cursor-pointer hover:border-blue-400 dark:hover:border-blue-500 transition">
+                        <h3 class="font-bold text-slate-900 dark:text-white text-xs border-b dark:border-slate-700 pb-2 hover:text-blue-600 dark:hover:text-blue-400 transition">🛡️ ဌာနအလိုက် လုံခြုံရေးတာဝန်</h3>
                         <div id="dashboard-duty-chart" class="space-y-2.5 text-xs"></div>
                     </div>
-                    <div class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3">
-                        <h3 class="font-bold text-slate-900 dark:text-white text-xs border-b dark:border-slate-700 pb-2 flex items-center gap-1.5">
+                    <div onclick="switchTab('armory')" title="ကြီးကြပ်/ကန့်သတ်ပစ္စည်းများစာရင်း မျက်နှာပြင်သို့ သွားရန် နှိပ်ပါ" class="bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3 cursor-pointer hover:border-blue-400 dark:hover:border-blue-500 transition">
+                        <h3 class="font-bold text-slate-900 dark:text-white text-xs border-b dark:border-slate-700 pb-2 flex items-center gap-1.5 hover:text-blue-600 dark:hover:text-blue-400 transition">
                             <svg class="w-4 h-3.5 text-indigo-600 dark:text-indigo-400 fill-current flex-shrink-0" viewBox="0 0 64 24" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M2 15l5-4h13l3-2h14l2 2h19v2h-16l-2 2h-8l-2 6h-4l2-6h-6l-4 5H3l-1-5zm26-2h5v-1h-5v1zm11-2h13v1H39v-1z"/>
                                 <path d="M31 15l1.5 6h3l-1.5-6h-3z"/>
@@ -1102,8 +1115,8 @@
 
                 <!-- Weapon Type Cards (လက်နက်အမျိုးအစားအလိုက် စာရင်းကတ်ပြားများ) -->
                 <div class="bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3.5">
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-200 dark:border-slate-700 pb-2.5">
-                        <h3 class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm flex items-center gap-1.5">
+                    <div onclick="switchTab('armory')" title="ကြီးကြပ်/ကန့်သတ်ပစ္စည်းများစာရင်း မျက်နှာပြင်သို့ သွားရန် နှိပ်ပါ" class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-200 dark:border-slate-700 pb-2.5 cursor-pointer group">
+                        <h3 class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm flex items-center gap-1.5 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
                             <svg class="w-4 h-3.5 text-blue-600 dark:text-blue-400 fill-current flex-shrink-0" viewBox="0 0 64 24" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M2 15l5-4h13l3-2h14l2 2h19v2h-16l-2 2h-8l-2 6h-4l2-6h-6l-4 5H3l-1-5zm26-2h5v-1h-5v1zm11-2h13v1H39v-1z"/>
                                 <path d="M31 15l1.5 6h3l-1.5-6h-3z"/>
@@ -1124,7 +1137,7 @@
                 <div id="dashboard-dependents-chart-card" class="bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3.5">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-200 dark:border-slate-700 pb-2.5">
                         <div class="flex flex-wrap items-center gap-2 cursor-pointer" onclick="switchTab('dependents')" title="ရဲမေ-မှီခိုသူများစာရင်း မျက်နှာပြင်သို့ သွားရန် နှိပ်ပါ">
-                            <h3 class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm flex items-center gap-1.5">
+                            <h3 class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm flex items-center gap-1.5 hover:text-blue-600 dark:hover:text-blue-400 transition">
                                 <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/>
                                 </svg>
@@ -1145,15 +1158,15 @@
 
                     <!-- Percentage Charts & Graphs Grid -->
                     <div id="dashboard-dependents-graphs" class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-                        <div class="bg-slate-50/80 dark:bg-slate-700/30 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+                        <div onclick="switchTab('dependents')" title="ရဲမေ-မှီခိုသူများစာရင်း မျက်နှာပြင်သို့ သွားရန် နှိပ်ပါ" class="bg-slate-50/80 dark:bg-slate-700/30 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2 cursor-pointer hover:border-blue-400 dark:hover:border-blue-500 transition">
                             <div class="text-xs font-bold text-slate-800 dark:text-slate-200">တော်စပ်ပုံအလိုက် အချိုးအစား (%)</div>
                             <div id="dashboard-dependents-donut-chart"></div>
                         </div>
-                        <div class="bg-slate-50/80 dark:bg-slate-700/30 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+                        <div onclick="switchTab('dependents')" title="ရဲမေ-မှီခိုသူများစာရင်း မျက်နှာပြင်သို့ သွားရန် နှိပ်ပါ" class="bg-slate-50/80 dark:bg-slate-700/30 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2 cursor-pointer hover:border-blue-400 dark:hover:border-blue-500 transition">
                             <div class="text-xs font-bold text-slate-800 dark:text-slate-200">ဌာနအလိုက် မှီခိုသူ အရေအတွက်နှင့် ရာခိုင်နှုန်း (%)</div>
                             <div id="dashboard-dependents-dept-bars" class="space-y-2"></div>
                         </div>
-                        <div class="bg-slate-50/80 dark:bg-slate-700/30 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+                        <div onclick="switchTab('dependents')" title="ရဲမေ-မှီခိုသူများစာရင်း မျက်နှာပြင်သို့ သွားရန် နှိပ်ပါ" class="bg-slate-50/80 dark:bg-slate-700/30 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2 cursor-pointer hover:border-blue-400 dark:hover:border-blue-500 transition">
                             <div class="text-xs font-bold text-slate-800 dark:text-slate-200">ရာထူးအလိုက် မှီခိုသူ အချိုးအစား (%)</div>
                             <div id="dashboard-dependents-pos-bars" class="space-y-2"></div>
                         </div>
@@ -1166,8 +1179,8 @@
                 <!-- Production Statement Chart Bar (ထုတ်လုပ်မှုစာရင်းရှင်းတမ်း ချက်ဘား) -->
                 <div id="dashboard-prod-chart-card" class="bg-white dark:bg-slate-800 p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 space-y-3.5">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-200 dark:border-slate-700 pb-2.5">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h3 class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm flex items-center gap-1.5">
+                        <div onclick="switchTab('prod')" title="ထုတ်လုပ်မှုစာရင်းရှင်းတမ်း မျက်နှာပြင်သို့ သွားရန် နှိပ်ပါ" class="flex flex-wrap items-center gap-2 cursor-pointer group">
+                            <h3 class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm flex items-center gap-1.5 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
                                 <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
                                 </svg>
@@ -1187,7 +1200,7 @@
                     <div id="dashboard-prod-overview-banner" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
 
                     <!-- 12-Month Bar Chart (Apr - Mar: Qty & Percentage) -->
-                    <div class="bg-slate-50/80 dark:bg-slate-700/30 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                    <div onclick="switchTab('prod')" title="ထုတ်လုပ်မှုစာရင်းရှင်းတမ်း မျက်နှာပြင်သို့ သွားရန် နှိပ်ပါ" class="bg-slate-50/80 dark:bg-slate-700/30 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-blue-400 dark:hover:border-blue-500 transition">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <span class="text-xs font-bold text-slate-800 dark:text-slate-200">လအလိုက် ထုတ်လုပ်မှု အရေအတွက်နှင့် ရာခိုင်နှုန်း (Apr - Mar)</span>
                             <span id="dashboard-prod-month-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400"></span>
@@ -2925,28 +2938,39 @@ var db = admin.firestore();</pre>
         </main>
     </div>
 
-    <!-- FLOATING UPWARD / SCROLL-TO-TOP BUTTON (မျက်နှာပြင်များအားလုံး၏ ဘယ်အောက်ထောင့်တွင် တပ်ဆင်ထားသော အဝိုင်းပုံစံ Floating Upward Arrow ခလုတ်) -->
-    <button id="floating-scroll-top-btn" 
-            type="button" 
-            onclick="scrollToTop()" 
-            class="fixed bottom-5 left-5 z-40 w-9 h-9 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-90 text-white shadow-lg shadow-blue-600/30 dark:shadow-slate-900/60 border border-white/50 flex items-center justify-center transition-all duration-300 ease-in-out opacity-0 pointer-events-none translate-y-3 scale-90 hover:opacity-100 hover:scale-105 cursor-pointer group backdrop-blur-xs p-0 m-0" 
-            style="width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important; max-width: 36px !important; max-height: 36px !important; border-radius: 50% !important; padding: 0 !important; margin: 0 !important; aspect-ratio: 1 / 1 !important;" 
-            title="အပေါ်သို့ ပြန်တက်ရန် (Scroll to Top)" 
-            aria-label="Scroll to Top">
-        <svg class="w-4 h-4 transition-transform duration-200 group-hover:-translate-y-0.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
-        </svg>
-    </button>
+    <!-- FLOATING UPWARD & DOWNWARD SCROLL BUTTONS (မျက်နှာပြင်ညာဘက် အောက်ခြေမှ ၄ ပုံ ၁ ပုံခန့်အကွာတွင် အောက်ခံအဖြူ၊ မြှားအနက် "V" သဏ္ဍန် အထက်/အောက် ခလုတ် ၂ ခု) -->
+    <div id="floating-scroll-nav" class="fixed right-5 z-40 flex flex-col items-center gap-2" style="bottom: 25vh;">
+        <button id="floating-scroll-top-btn"
+                type="button"
+                onclick="scrollToTop()"
+                class="w-9 h-9 rounded-full bg-white hover:bg-slate-100 active:scale-90 text-black shadow-lg shadow-slate-900/20 border border-slate-300 flex items-center justify-center transition-all duration-300 ease-in-out opacity-50 pointer-events-auto scale-95 hover:opacity-100 hover:scale-105 cursor-pointer group p-0 m-0"
+                title="အပေါ်သို့ ပြန်တက်ရန် (Scroll Up)"
+                aria-label="Scroll to Top">
+            <svg class="w-4 h-4 transition-transform duration-200 group-hover:-translate-y-0.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 15l6-6 6 6"/>
+            </svg>
+        </button>
+        <button id="floating-scroll-bottom-btn"
+                type="button"
+                onclick="scrollToBottom()"
+                class="w-9 h-9 rounded-full bg-white hover:bg-slate-100 active:scale-90 text-black shadow-lg shadow-slate-900/20 border border-slate-300 flex items-center justify-center transition-all duration-300 ease-in-out opacity-50 pointer-events-auto scale-95 hover:opacity-100 hover:scale-105 cursor-pointer group p-0 m-0"
+                title="အောက်သို့ ဆင်းရန် (Scroll Down)"
+                aria-label="Scroll to Bottom">
+            <svg class="w-4 h-4 transition-transform duration-200 group-hover:translate-y-0.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+            </svg>
+        </button>
+    </div>
 
-    <!-- FLOATING BACK ARROW BUTTON (မျက်နှာပြင်များအားလုံး၏ ညာဘက်အောက်ခြေမှ ၄ ပုံ ၁ ပုံခန့် အမြင့်တွင် ယခင်ကြည့်ရှုခဲ့သော မျက်နှာပြင်သို့ ပြန်သွားသည့် Back Arrow ခလုတ်) -->
+    <!-- FLOATING BACK ARROW BUTTON (မျက်နှာပြင်ဘယ်ဘက် Upward Arrow နှင့် တစ်တန်းတည်း အောက်ခံအဖြူ၊ မြှားအနက် Back Arrow ခလုတ်) -->
     <button id="floating-back-btn"
             type="button"
             onclick="navigateBackTab()"
-            class="fixed right-5 z-40 w-9 h-9 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-90 text-white shadow-lg shadow-blue-600/30 dark:shadow-slate-900/60 border border-white/50 flex items-center justify-center transition-all duration-300 ease-in-out opacity-35 pointer-events-auto scale-95 hover:opacity-100 hover:scale-105 cursor-pointer group backdrop-blur-xs p-0 m-0"
-            style="bottom: 25vh; width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important; max-width: 36px !important; max-height: 36px !important; border-radius: 50% !important; padding: 0 !important; margin: 0 !important; aspect-ratio: 1 / 1 !important;"
+            class="fixed left-5 z-40 w-9 h-9 rounded-full bg-white hover:bg-slate-100 active:scale-90 text-black shadow-lg shadow-slate-900/20 border border-slate-300 flex items-center justify-center transition-all duration-300 ease-in-out opacity-50 pointer-events-auto scale-95 hover:opacity-100 hover:scale-105 cursor-pointer group p-0 m-0"
+            style="bottom: calc(25vh + 44px);"
             title="ယခင်မျက်နှာပြင်သို့ ပြန်သွားရန် (Back)"
             aria-label="Back to previous screen">
-        <svg class="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+        <svg class="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
         </svg>
     </button>
@@ -5782,7 +5806,7 @@ var db = admin.firestore();</pre>
                         btn.type = 'button';
                         btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition';
                         btn.textContent = 'View Photo';
-                        btn.onclick = () => openAnnouncementAttachmentViewer('photo', latest.id);
+                        btn.onclick = (e) => { if (e) e.stopPropagation(); openAnnouncementAttachmentViewer('photo', latest.id); };
                         attEl.appendChild(btn);
                     }
                     if (latest.pdfData) {
@@ -5790,7 +5814,7 @@ var db = admin.firestore();</pre>
                         btn.type = 'button';
                         btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition';
                         btn.textContent = `View PDF${latest.pdfName ? ` (${latest.pdfName})` : ''}`;
-                        btn.onclick = () => openAnnouncementAttachmentViewer('pdf', latest.id);
+                        btn.onclick = (e) => { if (e) e.stopPropagation(); openAnnouncementAttachmentViewer('pdf', latest.id); };
                         attEl.appendChild(btn);
                     }
                 } else {
@@ -8759,6 +8783,7 @@ function doGet(e) {
         function updateGoogleSheetsSyncUI(status, customLabel = '') {
             const indicator = document.getElementById('gsheets-sync-indicator');
             const iconEl = document.getElementById('gsheets-sync-icon');
+            const curvedIconEl = document.getElementById('gsheets-sync-curved-icon');
             const badge = document.getElementById('settings-gsheets-badge');
             const lastLabel = document.getElementById('gsheets-last-sync-label');
 
@@ -8766,32 +8791,36 @@ function doGet(e) {
             const effStatus = !isConfigured ? 'unconfigured' : status;
             const isQueued = effStatus === 'queued' || (effStatus === 'error' && hasPendingGoogleSheetsSync);
 
+            const isLoggedIn = Boolean(currentSessionUser);
+            const isAdmin = typeof isCurrentUserAdmin === 'function' ? isCurrentUserAdmin() : false;
+
             const titleText = customLabel || (
                 effStatus === 'unconfigured' ? 'Google Sheets ချိတ်ဆက်မထားသေးပါ' :
-                effStatus === 'syncing' ? 'Google Sheets Syncing...' :
+                effStatus === 'syncing' ? (isAdmin ? 'Google Sheets Syncing...' : 'Google Sheets Get Data Syncing...') :
                 isQueued ? 'Google Sheets Pending Sync' :
                 effStatus === 'error' ? 'Google Sheets Error' :
-                'Google Sheets Synced'
+                (isAdmin ? 'Google Sheets Sync (Send / Get Data)' : 'Google Sheets Sync: Get Data')
             );
 
             if (indicator) {
-                const isAdmin = typeof isCurrentUserAdmin === 'function' ? isCurrentUserAdmin() : false;
-                indicator.classList.toggle('hidden', !isAdmin);
-                indicator.classList.toggle('inline-flex', isAdmin);
+                indicator.classList.toggle('hidden', !isLoggedIn);
+                indicator.classList.toggle('inline-flex', isLoggedIn);
                 indicator.title = titleText;
             }
+            const iconColorClass = effStatus === 'unconfigured' ? 'text-slate-300/70' :
+                effStatus === 'syncing' ? 'text-amber-300 animate-pulse' :
+                isQueued ? 'text-orange-400' :
+                effStatus === 'error' ? 'text-rose-400' :
+                'text-emerald-400';
+
             if (iconEl) {
-                if (effStatus === 'unconfigured') {
-                    iconEl.setAttribute('class', 'w-4 h-4 text-slate-300/70 transition-colors');
-                } else if (effStatus === 'syncing') {
-                    iconEl.setAttribute('class', 'w-4 h-4 text-amber-300 animate-pulse transition-colors');
-                } else if (isQueued) {
-                    iconEl.setAttribute('class', 'w-4 h-4 text-orange-400 transition-colors');
-                } else if (effStatus === 'error') {
-                    iconEl.setAttribute('class', 'w-4 h-4 text-rose-400 transition-colors');
-                } else {
-                    iconEl.setAttribute('class', 'w-4 h-4 text-emerald-400 transition-colors');
-                }
+                iconEl.classList.toggle('hidden', !isAdmin);
+                iconEl.setAttribute('class', `w-4 h-4 ${iconColorClass} transition-colors${!isAdmin ? ' hidden' : ''}`);
+            }
+            if (curvedIconEl) {
+                curvedIconEl.classList.toggle('hidden', isAdmin);
+                const spinClass = effStatus === 'syncing' ? 'text-amber-300 animate-spin' : iconColorClass;
+                curvedIconEl.setAttribute('class', `w-4 h-4 ${spinClass} transition-colors${isAdmin ? ' hidden' : ''}`);
             }
             if (badge) {
                 badge.textContent = customLabel || (
@@ -8897,7 +8926,11 @@ function doGet(e) {
 
         function toggleHeaderGoogleSheetsPopup(event) {
             if (event) event.stopPropagation();
-            if (!isCurrentUserAdmin()) return;
+            if (!currentSessionUser) return;
+            if (!isCurrentUserAdmin()) {
+                handleHeaderGetDataClick();
+                return;
+            }
             const popup = document.getElementById('gsheets-action-popup');
             if (!popup) return;
             popup.classList.toggle('hidden');
@@ -8916,12 +8949,14 @@ function doGet(e) {
 
         function handleHeaderGetDataClick() {
             closeHeaderGoogleSheetsPopup();
-            if (!isCurrentUserAdmin()) return;
+            if (!currentSessionUser) return;
             if (GOOGLE_SHEETS_CONFIG && GOOGLE_SHEETS_CONFIG.webAppUrl) {
                 pullFromGoogleSheets(true);
-            } else {
+            } else if (isCurrentUserAdmin()) {
                 switchTab('gsheets-sync');
                 showToast('Google Sheet ချိတ်ဆက်ရန် Apps Script Web App URL ထည့်သွင်းပေးပါ', 'info');
+            } else {
+                showToast('Google Sheets ချိတ်ဆက်ထားခြင်း မရှိသေးပါ', 'info');
             }
         }
 
@@ -9745,8 +9780,8 @@ function doGet(e) {
                 firebaseIndicator.classList.toggle('inline-flex', isAdmin);
             }
             if (gsheetsIndicator) {
-                gsheetsIndicator.classList.toggle('hidden', !isAdmin);
-                gsheetsIndicator.classList.toggle('inline-flex', isAdmin);
+                gsheetsIndicator.classList.remove('hidden');
+                gsheetsIndicator.classList.add('inline-flex');
             }
             applyGoogleSyncModeForUser(isAdmin);
 
@@ -12076,6 +12111,7 @@ function doGet(e) {
 
         function navigateFromDashboardToNameListMaster(pos = '') {
             if (pos === '' && currentSessionUser?.role === 'User3') {
+                switchTab('absent');
                 return;
             }
             if (pos === 'အရာရှိ') {
@@ -12097,6 +12133,58 @@ function doGet(e) {
                 tablePageState.civilianMaster = 1;
                 populateCivilianFilterRanks();
                 renderCivilianNameListMaster();
+            }
+        }
+
+        function navigateFromDashboardToPersonnelDept(deptAbbr = '', pos = '') {
+            if (!pos && currentSessionUser?.role === 'User3') {
+                switchTab('absent');
+                const absDeptSel = document.getElementById('absent-filter-dept');
+                if (absDeptSel && deptAbbr && Array.from(absDeptSel.options).some(o => o.value === deptAbbr)) {
+                    absDeptSel.value = deptAbbr;
+                    renderAbsentSummary();
+                }
+                return;
+            }
+            navigateFromDashboardToNameListMaster(pos);
+            if (deptAbbr) {
+                const deptSel = document.getElementById('civilian-filter-dept');
+                if (deptSel && Array.from(deptSel.options).some(o => o.value === deptAbbr)) {
+                    deptSel.value = deptAbbr;
+                    tablePageState.civilianMaster = 1;
+                    renderCivilianNameListMaster();
+                }
+            }
+        }
+
+        function navigateFromDashboardToDutyDept(deptAbbr = '') {
+            switchTab('duty');
+            if (deptAbbr) {
+                const dutyDeptSel = document.getElementById('duty-filter-dept');
+                if (dutyDeptSel && Array.from(dutyDeptSel.options).some(o => o.value === deptAbbr)) {
+                    dutyDeptSel.value = deptAbbr;
+                    tablePageState.duty = 1;
+                    renderSecurityDuty();
+                }
+            }
+        }
+
+        function navigateFromDashboardToArmory(statusFilter = 'ALL', weaponName = '') {
+            switchTab('armory');
+            const statusSel = document.getElementById('armory-filter-status');
+            const nameSel = document.getElementById('armory-filter-name');
+            let changed = false;
+            if (statusSel && statusFilter && statusFilter !== 'ALL' && Array.from(statusSel.options).some(o => o.value === statusFilter)) {
+                statusSel.value = statusFilter;
+                changed = true;
+            }
+            if (nameSel && weaponName && Array.from(nameSel.options).some(o => o.value === weaponName)) {
+                nameSel.value = weaponName;
+                changed = true;
+            }
+            if (changed) {
+                tablePageState.armory = 1;
+                renderArmory();
             }
         }
 
@@ -12286,7 +12374,7 @@ function doGet(e) {
                     const theme = deptColorTheme[dept.abbr] || deptColorTheme['ဌနခ'];
                     const styleAttr = theme.textColor ? `style="color: ${theme.textColor} !important;"` : '';
                     return `
-                    <div class="bg-slate-50 dark:bg-slate-700/50 p-3 rounded-xl border border-slate-200 dark:border-slate-600 space-y-2.5" ${styleAttr}>
+                    <div onclick="navigateFromDashboardToPersonnelDept('${escapeHtml(dept.abbr)}')" title="${escapeHtml(dept.full || dept.abbr)} စာရင်းသို့ သွားရန် နှိပ်ပါ" class="bg-slate-50 dark:bg-slate-700/50 p-3 rounded-xl border border-slate-200 dark:border-slate-600 space-y-2.5 cursor-pointer hover:border-blue-400 dark:hover:border-blue-500 hover:shadow-sm transition" ${styleAttr}>
                         <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-600 pb-1.5">
                             <h4 class="dept-title-bold font-bold text-xs ${theme.titleClass}" style="font-weight: 700 !important; ${theme.textColor ? 'color: ' + theme.textColor + ' !important;' : ''}" title="${dept.full}">${dept.abbr}</h4>
                             <span class="dept-total-bold text-[11px] font-bold ${theme.totalClass}" style="font-weight: 700 !important; ${theme.textColor ? 'color: ' + theme.textColor + ' !important;' : ''}">စုစုပေါင်း: ${toMyanmarNumerals(dept.totalDept)} ဦး</span>
@@ -12296,7 +12384,7 @@ function doGet(e) {
                             const percentage = group.total > 0 ? (count / group.total) * 100 : 0;
                             const displayPercentage = Number(percentage.toFixed(1));
                             return `
-                                <div class="space-y-1">
+                                <div onclick="event.stopPropagation(); navigateFromDashboardToPersonnelDept('${escapeHtml(dept.abbr)}', '${escapeHtml(group.label)}')" title="${escapeHtml(dept.abbr)} - ${escapeHtml(group.label)} စာရင်းသို့ သွားရန် နှိပ်ပါ" class="space-y-1 cursor-pointer hover:opacity-80 transition">
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="${theme.labelClass} text-xs font-medium" ${styleAttr}>${group.label}</span>
                                         <span class="font-semibold ${theme.countClass} text-xs" ${styleAttr}>${toMyanmarNumerals(count)} ဦး · ${toMyanmarNumerals(displayPercentage)}%</span>
@@ -12321,7 +12409,7 @@ function doGet(e) {
                             const hIn = Math.round((s.inDutyCnt / maxBarVal) * 110);
                             const hOut = Math.round((s.outDutyCnt / maxBarVal) * 110);
                             return `
-                                <div class="flex flex-col items-center gap-1.5">
+                                <div onclick="navigateFromDashboardToDutyDept('${escapeHtml(s.abbr)}')" title="${escapeHtml(s.abbr)} လုံခြုံရေးတာဝန် စာရင်းသို့ သွားရန် နှိပ်ပါ" class="flex flex-col items-center gap-1.5 cursor-pointer hover:opacity-85 transition">
                                     <div class="flex items-end justify-center gap-1.5 h-32">
                                         <div class="flex flex-col items-center">
                                             <span class="text-[10px] font-bold text-amber-600 mb-0.5">${toMyanmarNumerals(s.offCnt)}</span>
@@ -12350,7 +12438,7 @@ function doGet(e) {
 
             if (compSummaryEl) {
                 compSummaryEl.innerHTML = deptStats.map(s => `
-                    <div class="p-2.5 rounded-xl bg-white dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 flex items-center justify-between text-xs">
+                    <div onclick="navigateFromDashboardToDutyDept('${escapeHtml(s.abbr)}')" title="${escapeHtml(s.abbr)} လုံခြုံရေးတာဝန် စာရင်းသို့ သွားရန် နှိပ်ပါ" class="p-2.5 rounded-xl bg-white dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 flex items-center justify-between text-xs cursor-pointer hover:border-blue-400 dark:hover:border-blue-500 transition">
                         <div>
                             <div class="section-heading-bold text-slate-900 dark:text-white">${s.abbr}</div>
                             <div class="text-slate-600 dark:text-slate-300">လုံခြုံရေး - ${toMyanmarNumerals(s.inDutyCnt + s.outDutyCnt)} / ${toMyanmarNumerals(s.milBase)} ဦး</div>
@@ -12464,7 +12552,7 @@ function doGet(e) {
                 sumTotal += g.totalCount;
 
                 return `
-                    <div class="bg-slate-50 dark:bg-slate-700/50 p-3 rounded-xl border border-slate-200 dark:border-slate-600 shadow-xs hover:shadow-md hover:border-blue-400 dark:hover:border-blue-500 transition-all">
+                    <div onclick="navigateFromDashboardToArmory('ALL', '${escapeHtml(g.name)}')" title="${escapeHtml(g.name)} စာရင်းသို့ သွားရန် နှိပ်ပါ" class="bg-slate-50 dark:bg-slate-700/50 p-3 rounded-xl border border-slate-200 dark:border-slate-600 shadow-xs hover:shadow-md hover:border-blue-400 dark:hover:border-blue-500 transition-all cursor-pointer">
                         <div class="flex items-center justify-between gap-2">
                             <div class="min-w-0 flex-1 flex items-center gap-1.5 overflow-hidden">
                                 <span class="w-2 h-2 rounded-full bg-blue-600 flex-shrink-0"></span>
@@ -12484,19 +12572,19 @@ function doGet(e) {
 
             if (overviewBanner) {
                 overviewBanner.innerHTML = `
-                    <div class="compact-stat-card bg-blue-50/90 dark:bg-slate-700/60 border border-blue-200 dark:border-slate-600 flex flex-wrap justify-between items-center gap-1">
+                    <div onclick="navigateFromDashboardToArmory('ALL')" class="compact-stat-card bg-blue-50/90 dark:bg-slate-700/60 border border-blue-200 dark:border-slate-600 flex flex-wrap justify-between items-center gap-1 cursor-pointer hover:border-blue-400 transition">
                         <span class="compact-stat-label text-slate-700 dark:text-slate-200">ရှိရင်း စုစုပေါင်း</span>
                         <span class="compact-stat-value text-blue-700 dark:text-blue-300">${toMyanmarNumerals(sumLedger)} လက်</span>
                     </div>
-                    <div class="compact-stat-card bg-amber-50/90 dark:bg-slate-700/60 border border-amber-200 dark:border-slate-600 flex flex-wrap justify-between items-center gap-1">
+                    <div onclick="navigateFromDashboardToArmory('ထုတ်ပေး')" class="compact-stat-card bg-amber-50/90 dark:bg-slate-700/60 border border-amber-200 dark:border-slate-600 flex flex-wrap justify-between items-center gap-1 cursor-pointer hover:border-amber-400 transition">
                         <span class="compact-stat-label text-slate-700 dark:text-slate-200">ထုတ်ပေးထားရှိ</span>
                         <span class="compact-stat-value text-amber-700 dark:text-amber-300">${toMyanmarNumerals(sumIssued)} လက်</span>
                     </div>
-                    <div class="compact-stat-card bg-emerald-50/90 dark:bg-slate-700/60 border border-emerald-200 dark:border-slate-600 flex flex-wrap justify-between items-center gap-1">
+                    <div onclick="navigateFromDashboardToArmory('စတိုကျန်')" class="compact-stat-card bg-emerald-50/90 dark:bg-slate-700/60 border border-emerald-200 dark:border-slate-600 flex flex-wrap justify-between items-center gap-1 cursor-pointer hover:border-emerald-400 transition">
                         <span class="compact-stat-label text-slate-700 dark:text-slate-200">စတိုကျန်ရှိ</span>
                         <span class="compact-stat-value text-emerald-700 dark:text-emerald-300">${toMyanmarNumerals(sumStore)} လက်</span>
                     </div>
-                    <div class="compact-stat-card bg-rose-50/90 dark:bg-slate-700/60 border border-rose-200 dark:border-slate-600 flex flex-wrap justify-between items-center gap-1">
+                    <div onclick="navigateFromDashboardToArmory('ပြင်ဆင်ဆဲ')" class="compact-stat-card bg-rose-50/90 dark:bg-slate-700/60 border border-rose-200 dark:border-slate-600 flex flex-wrap justify-between items-center gap-1 cursor-pointer hover:border-rose-400 transition">
                         <span class="compact-stat-label text-slate-700 dark:text-slate-200">ပြင်ဆင်ဆဲ</span>
                         <span class="compact-stat-value text-rose-700 dark:text-rose-300">${toMyanmarNumerals(sumRepair)} လက်</span>
                     </div>
@@ -12721,19 +12809,19 @@ function doGet(e) {
             }
 
             overviewEl.innerHTML = `
-                <div class="compact-stat-card bg-blue-50/90 dark:bg-slate-700/60 border border-blue-200 dark:border-slate-600 flex flex-col justify-between gap-0.5">
+                <div onclick="switchTab('prod')" class="compact-stat-card bg-blue-50/90 dark:bg-slate-700/60 border border-blue-200 dark:border-slate-600 flex flex-col justify-between gap-0.5 cursor-pointer hover:border-blue-400 transition">
                     <span class="compact-stat-label text-slate-700 dark:text-slate-200">စုစုပေါင်းလျာထား (Total Plan)</span>
                     <span class="compact-stat-value text-blue-700 dark:text-blue-300 font-bold">${toMyanmarNumerals(formatProdNum(sumTotalPlan))} (Debt: ${toMyanmarNumerals(formatProdNum(sumDebt))} / Plan: ${toMyanmarNumerals(formatProdNum(sumPlan))})</span>
                 </div>
-                <div class="compact-stat-card bg-emerald-50/90 dark:bg-slate-700/60 border border-emerald-200 dark:border-slate-600 flex flex-col justify-between gap-0.5">
+                <div onclick="switchTab('prod')" class="compact-stat-card bg-emerald-50/90 dark:bg-slate-700/60 border border-emerald-200 dark:border-slate-600 flex flex-col justify-between gap-0.5 cursor-pointer hover:border-emerald-400 transition">
                     <span class="compact-stat-label text-slate-700 dark:text-slate-200">ထုတ်လုပ်ပြီးစီးမှု (Achieved)</span>
                     <span class="compact-stat-value text-emerald-700 dark:text-emerald-300 font-bold">${toMyanmarNumerals(formatProdNum(sumTotal))} (${toMyanmarNumerals(completedPct)}%)</span>
                 </div>
-                <div class="compact-stat-card bg-amber-50/90 dark:bg-slate-700/60 border border-amber-200 dark:border-slate-600 flex flex-col justify-between gap-0.5">
+                <div onclick="switchTab('prod')" class="compact-stat-card bg-amber-50/90 dark:bg-slate-700/60 border border-amber-200 dark:border-slate-600 flex flex-col justify-between gap-0.5 cursor-pointer hover:border-amber-400 transition">
                     <span class="compact-stat-label text-slate-700 dark:text-slate-200">ထုတ်လုပ်ရန်ကျန်ရှိ (Balance)</span>
                     <span class="compact-stat-value text-amber-700 dark:text-amber-300 font-bold">${toMyanmarNumerals(formatProdNum(balance))} (${toMyanmarNumerals(remainingPct)}%)</span>
                 </div>
-                <div class="compact-stat-card bg-indigo-50/90 dark:bg-slate-700/60 border border-indigo-200 dark:border-slate-600 flex flex-col justify-between gap-0.5">
+                <div onclick="switchTab('prod')" class="compact-stat-card bg-indigo-50/90 dark:bg-slate-700/60 border border-indigo-200 dark:border-slate-600 flex flex-col justify-between gap-0.5 cursor-pointer hover:border-indigo-400 transition">
                     <span class="compact-stat-label text-slate-700 dark:text-slate-200">ထုတ်လုပ်မှုနှစ် (Financial Years)</span>
                     <span class="compact-stat-value text-indigo-700 dark:text-indigo-300 font-bold">${selectedFy === 'ALL' ? (allYears.join(', ') || '-') : escapeHtml(selectedFy)}</span>
                 </div>
@@ -12803,7 +12891,7 @@ function doGet(e) {
                 const descPalette = ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'];
 
                 breakdownEl.innerHTML = `
-                    <div class="bg-slate-50/80 dark:bg-slate-700/30 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+                    <div onclick="switchTab('prod')" class="bg-slate-50/80 dark:bg-slate-700/30 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2 cursor-pointer hover:border-blue-400 transition">
                         <div class="text-xs font-bold text-slate-800 dark:text-slate-200">ထုတ်လုပ်မှုနှစ်များအလိုက် ပြီးစီးမှု (Financial Years)</div>
                         <div class="space-y-2">
                             ${fyGroups.map(g => `
@@ -12819,7 +12907,7 @@ function doGet(e) {
                             `).join('')}
                         </div>
                     </div>
-                    <div class="bg-slate-50/80 dark:bg-slate-700/30 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+                    <div onclick="switchTab('prod')" class="bg-slate-50/80 dark:bg-slate-700/30 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2 cursor-pointer hover:border-blue-400 transition">
                         <div class="text-xs font-bold text-slate-800 dark:text-slate-200">အမျိုးအစားအလိုက် အရေအတွက်နှင့် ရာခိုင်နှုန်း (Description)</div>
                         <div class="space-y-2">
                             ${descGroups.map((g, i) => {
@@ -17413,91 +17501,3 @@ function doGet(e) {
                     'အိမ်ဦးစီး-လိင်': v.headGender,
                     'ဝန်ထမ်းအမျိုးအစား': v.staffType,
                     'တော်စပ်ပုံ': v.relation,
-                    'မိသားစုဝင်-အမည်': v.memberName,
-                    'မိသားစုဝင်-လိင်': v.memberGender,
-                    'မွေးသက္ကရာဇ်': v.dob,
-                    'နိုင်ငံသားစိစစ်ရေးကတ်အမှတ်': v.nrc,
-                    'အမိအမည်': v.motherName,
-                    'နေရပ်လိပ်စာ': v.address,
-                    'လူမျိုး': v.race,
-                    'ဘာသာ': v.religion,
-                    'မှတ်ချက်': v.remark
-                };
-            });
-            const ws = XLSX.utils.json_to_sheet(exportRows.length ? exportRows : [{ 'မှတ်ချက်': 'စာရင်း မရှိပါ' }]);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Dependents_List');
-            saveWorkbookToLocal(wb, `Dependents_List_${new Date().toISOString().split('T')[0]}.xlsx`, 'ရဲမေ-မှီခိုသူများစာရင်း Excel ဖိုင် သိမ်းဆည်းပြီးပါပြီ');
-        }
-
-        // FLOATING UPWARD / SCROLL-TO-TOP BUTTON LOGIC
-        let lastUpwardScrollTop = 0;
-        function updateFloatingScrollButton() {
-            const btn = document.getElementById('floating-scroll-top-btn');
-            const backBtn = document.getElementById('floating-back-btn');
-            const workspace = document.getElementById('main-workspace');
-            const currentScroll = (workspace ? workspace.scrollTop : 0) || window.pageYOffset || document.documentElement.scrollTop || 0;
-
-            if (btn) {
-                if (currentScroll <= 60) {
-                    // At the top: completely hidden/dimmed
-                    btn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-3', 'scale-90');
-                    btn.classList.remove('opacity-100', 'opacity-35', 'pointer-events-auto', 'translate-y-0', 'scale-100');
-                } else {
-                    // Scrolled down
-                    const isScrollingDown = currentScroll > lastUpwardScrollTop;
-                    btn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-3');
-                    btn.classList.add('pointer-events-auto', 'translate-y-0');
-
-                    if (isScrollingDown) {
-                        // Moving / dragging down: prominently displayed
-                        btn.classList.remove('opacity-35', 'scale-90');
-                        btn.classList.add('opacity-100', 'scale-100');
-                    } else {
-                        // Moving / scrolling up towards top: dimmed
-                        btn.classList.remove('opacity-100');
-                        btn.classList.add('opacity-35', 'scale-90');
-                    }
-                }
-            }
-
-            if (backBtn) {
-                const wsScrollHeight = workspace ? workspace.scrollHeight : document.documentElement.scrollHeight;
-                const wsClientHeight = workspace ? workspace.clientHeight : window.innerHeight;
-                const isAtBottom = wsScrollHeight > wsClientHeight + 20
-                    ? (currentScroll > 20 && (currentScroll + wsClientHeight >= wsScrollHeight - 24))
-                    : false;
-                if (isAtBottom) {
-                    backBtn.classList.remove('opacity-35', 'scale-95');
-                    backBtn.classList.add('opacity-100', 'scale-100');
-                } else {
-                    backBtn.classList.remove('opacity-100', 'scale-100');
-                    backBtn.classList.add('opacity-35', 'scale-95');
-                }
-            }
-            lastUpwardScrollTop = currentScroll;
-        }
-
-        function scrollToTop() {
-            const workspace = document.getElementById('main-workspace');
-            if (workspace) {
-                workspace.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
-            document.body.scrollTo({ top: 0, behavior: 'smooth' });
-            setTimeout(updateFloatingScrollButton, 350);
-        }
-
-        function initFloatingScrollButton() {
-            const workspace = document.getElementById('main-workspace');
-            if (workspace) {
-                workspace.addEventListener('scroll', updateFloatingScrollButton, { passive: true });
-            }
-            window.addEventListener('scroll', updateFloatingScrollButton, { passive: true });
-            document.addEventListener('scroll', updateFloatingScrollButton, { passive: true });
-            updateFloatingScrollButton();
-        }
-    </script>
-</body>
-</html>
