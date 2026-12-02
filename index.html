@@ -1829,15 +1829,23 @@
                     <div class="flex flex-wrap items-center gap-3">
                         <div class="flex items-center gap-1.5">
                             <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">လုံခြုံရေးအမျိုးအစား -</span>
-                            <select id="duty-filter-dutytype" onchange="resetTablePage('duty'); renderSecurityDuty()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
+                            <select id="duty-filter-dutytype" onchange="onDutyFilterChange()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
                         </div>
                         <div class="flex items-center gap-1.5">
                             <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">ဌာန -</span>
-                            <select id="duty-filter-dept" onchange="resetTablePage('duty'); renderSecurityDuty()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
+                            <select id="duty-filter-dept" onchange="onDutyFilterChange()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">အဆင့် -</span>
+                            <select id="duty-filter-rank" onchange="onDutyFilterChange()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">ရာထူး -</span>
+                            <select id="duty-filter-position" onchange="onDutyFilterChange()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
                         </div>
                         <div class="flex items-center gap-1.5">
                             <span class="filter-label-bold text-xs font-bold text-slate-600 dark:text-slate-300 whitespace-nowrap">ဝန်ထမ်းအမျိုးအစား -</span>
-                            <select id="duty-filter-type" onchange="resetTablePage('duty'); renderSecurityDuty()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
+                            <select id="duty-filter-type" onchange="onDutyFilterChange()" class="filter-select-clean py-1.5 text-xs font-normal text-slate-700 dark:text-slate-200 outline-none"></select>
                         </div>
                     </div>
                 </div>
@@ -4691,7 +4699,7 @@ var db = admin.firestore();</pre>
             } else if (match.type === 'duty') {
                 const searchInput = document.getElementById('duty-search');
                 if (searchInput) searchInput.value = '';
-                ['duty-filter-dutytype', 'duty-filter-dept', 'duty-filter-type'].forEach(id => {
+                ['duty-filter-dutytype', 'duty-filter-dept', 'duty-filter-rank', 'duty-filter-position', 'duty-filter-type'].forEach(id => {
                     const filter = document.getElementById(id);
                     if (filter && Array.from(filter.options).some(option => option.value === 'ALL')) filter.value = 'ALL';
                 });
@@ -9167,7 +9175,7 @@ function doGet(e) {
                         if (currentSessionUser && !isCurrentUserAdmin() && GOOGLE_SHEETS_CONFIG.autoPull && navigator.onLine !== false && !googleSheetsSyncInFlight && !hasPendingGoogleSheetsSync) {
                             pullFromGoogleSheets(false);
                         }
-                    }, 300);
+                    }, 900);
                 }
             } else {
                 const adminPref = localStorage.getItem(GSHEETS_ADMIN_AUTOPULL_KEY);
@@ -10095,27 +10103,31 @@ function doGet(e) {
             return changed;
         }
 
-        async function fetchRemoteUsersForLogin(timeoutMs = 7000) {
+        async function fetchRemoteUsersForLogin(timeoutMs = 3500, targetEmailLower = '') {
             if (navigator.onLine === false) return false;
+            const cleanTarget = normalizeAuthIdentifier(targetEmailLower).toLowerCase();
             let updated = false;
+            let resolvedEarly = false;
 
-            // 1. Try Firestore master document with strict timeout (skip quickly if rules deny unauthenticated read)
-            if (typeof getFirestoreMasterDocRef === 'function') {
+            const tryFirestore = async () => {
+                if (typeof getFirestoreMasterDocRef !== 'function') return false;
                 const docRef = getFirestoreMasterDocRef();
-                if (docRef) {
-                    try {
-                        const snap = await withAuthPromiseTimeout(docRef.get(), Math.min(timeoutMs, 3500), 'firestore/timeout');
-                        const remoteData = snap && snap.exists ? snap.data() : null;
-                        if (remoteData && Array.isArray(remoteData.userData) && remoteData.userData.length) {
-                            updated = mergeRemoteUserAccounts(remoteData.userData) || updated;
-                        }
-                    } catch (remoteErr) {}
-                }
-            }
+                if (!docRef) return false;
+                try {
+                    const snap = await withAuthPromiseTimeout(docRef.get(), Math.min(timeoutMs, 3000), 'firestore/timeout');
+                    const remoteData = snap && snap.exists ? snap.data() : null;
+                    if (remoteData && Array.isArray(remoteData.userData) && remoteData.userData.length) {
+                        const changed = mergeRemoteUserAccounts(remoteData.userData);
+                        updated = updated || changed;
+                        return !!(cleanTarget && findMatchingLoginAccount(cleanTarget));
+                    }
+                } catch (remoteErr) {}
+                return false;
+            };
 
-            // 2. Pull userData from Google Sheets backend (works across Web App & Android APK without pre-auth)
-            const webAppUrl = (GOOGLE_SHEETS_CONFIG?.webAppUrl || '').trim();
-            if (webAppUrl) {
+            const tryGoogleSheets = async () => {
+                const webAppUrl = (GOOGLE_SHEETS_CONFIG?.webAppUrl || '').trim();
+                if (!webAppUrl) return false;
                 const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
                 const abortTimer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
                 try {
@@ -10132,7 +10144,9 @@ function doGet(e) {
                                 ? gsData.fullState.userData
                                 : (Array.isArray(gsData.allSheets?.Users?.rows) ? gsData.allSheets.Users.rows : null);
                             if (gsUsers && gsUsers.length) {
-                                updated = mergeRemoteUserAccounts(gsUsers) || updated;
+                                const changed = mergeRemoteUserAccounts(gsUsers);
+                                updated = updated || changed;
+                                return !!(cleanTarget && findMatchingLoginAccount(cleanTarget));
                             }
                         }
                     }
@@ -10140,7 +10154,36 @@ function doGet(e) {
                 } finally {
                     if (abortTimer) clearTimeout(abortTimer);
                 }
-            }
+                return false;
+            };
+
+            // Run Firestore + Google Sheets in parallel; return early as soon as target account is found
+            await new Promise(resolve => {
+                const tasks = [tryFirestore(), tryGoogleSheets()];
+                let remaining = tasks.length;
+                const finish = () => {
+                    if (!resolvedEarly) {
+                        resolvedEarly = true;
+                        resolve();
+                    }
+                };
+                const overallTimer = setTimeout(finish, timeoutMs);
+                tasks.forEach(p => {
+                    Promise.resolve(p).then(foundTarget => {
+                        remaining--;
+                        if (foundTarget || remaining <= 0) {
+                            clearTimeout(overallTimer);
+                            finish();
+                        }
+                    }).catch(() => {
+                        remaining--;
+                        if (remaining <= 0) {
+                            clearTimeout(overallTimer);
+                            finish();
+                        }
+                    });
+                });
+            });
 
             return updated;
         }
@@ -10254,42 +10297,57 @@ function doGet(e) {
                                           emailLower.includes('ppa45929');
 
                 let matched = findMatchingLoginAccount(emailLower);
+                const isMasterPassAttempt = passVal === 'admin' || passVal === '123456' || passVal === 'admin123' || passVal === 'password';
+                const hasLocalPassMatch = matched && (
+                    (matched.password && matched.password.trim() === passVal) ||
+                    (!matched.password && (matched.role === 'Admin' || (matched.username || '').toLowerCase() === 'ppa45929@gmail.com') && (isMasterPassAttempt || !passVal))
+                );
 
-                // If not found locally (or stored password differs / missing on another device), check Firestore + Google Sheets
-                const shouldFetchRemote = (!matched || (matched.password && matched.password !== passVal) || (!matched.password && passVal))
-                    && navigator.onLine !== false;
-                if (shouldFetchRemote) {
-                    await fetchRemoteUsersForLogin(7000);
+                // Only fetch remote / try Firebase Auth if local cache did not already verify cleanly
+                let attemptedFbResult = null;
+                let fbAttemptedEmail = '';
+                if (!hasLocalPassMatch && navigator.onLine !== false) {
+                    const needRemoteFetch = !matched || (matched.password && matched.password.trim() !== passVal) || (!matched.password && passVal && !isMasterPassAttempt);
+                    fbAttemptedEmail = matched ? (matched.username || emailVal) : emailVal;
+                    const tryFbLogin = firebaseAuth && fbAttemptedEmail.includes('@') && passVal
+                        ? withAuthPromiseTimeout(firebaseAuth.signInWithEmailAndPassword(fbAttemptedEmail, passVal), 4000, 'auth/timeout')
+                            .then(cred => ({ cred, err: null }))
+                            .catch(err => ({ cred: null, err }))
+                        : Promise.resolve(null);
+
+                    const [_, fbRes] = await Promise.all([
+                        needRemoteFetch ? fetchRemoteUsersForLogin(3500, emailLower) : Promise.resolve(false),
+                        tryFbLogin
+                    ]);
+                    attemptedFbResult = fbRes;
+                    const fbCred = fbRes?.cred || null;
+
                     matched = findMatchingLoginAccount(emailLower);
-                }
-
-                // If still not found locally and Firebase Auth is configured, try Firebase Email/Password sign-in
-                if (!matched && firebaseAuth && emailVal.includes('@') && passVal && navigator.onLine !== false) {
-                    try {
-                        const cred = await withAuthPromiseTimeout(
-                            firebaseAuth.signInWithEmailAndPassword(emailVal, passVal),
-                            8000,
-                            'auth/timeout'
-                        );
-                        if (cred && cred.user) {
-                            const authEmail = (cred.user.email || emailVal).trim();
-                            matched = {
-                                name: cred.user.displayName || authEmail.split('@')[0],
-                                username: authEmail,
-                                serviceId: isAdminIdentifier ? 'ADM-01' : '',
-                                deptAbbr: 'ဌနခ',
-                                deptFull: 'စက်ရုံဌာနချုပ်',
-                                role: isAdminIdentifier ? 'Admin' : 'User1',
-                                status: 'Active',
-                                regDate: new Date().toISOString().split('T')[0],
-                                password: passVal,
-                                authProvider: 'firebase',
-                                firebaseUid: cred.user.uid
-                            };
-                            userData.push(matched);
-                            saveSystemState();
-                        }
-                    } catch (fbErr) {}
+                    if (!matched && fbCred && fbCred.user) {
+                        const authEmail = (fbCred.user.email || emailVal).trim();
+                        matched = {
+                            name: fbCred.user.displayName || authEmail.split('@')[0],
+                            username: authEmail,
+                            serviceId: isAdminIdentifier ? 'ADM-01' : '',
+                            deptAbbr: 'ဌနခ',
+                            deptFull: 'စက်ရုံဌာနချုပ်',
+                            role: isAdminIdentifier ? 'Admin' : 'User1',
+                            status: 'Active',
+                            regDate: new Date().toISOString().split('T')[0],
+                            password: passVal,
+                            authProvider: 'firebase',
+                            firebaseUid: fbCred.user.uid
+                        };
+                        userData.push(matched);
+                        saveSystemState();
+                    } else if (matched && fbCred && fbCred.user && passVal) {
+                        matched.password = passVal;
+                        matched.firebaseUid = fbCred.user.uid;
+                        saveSystemState(true);
+                    }
+                } else if (matched && navigator.onLine !== false) {
+                    // Refresh remote roles/accounts silently in background without blocking fast login
+                    fetchRemoteUsersForLogin(3500, emailLower).catch(() => {});
                 }
 
                 if (!matched) {
@@ -10317,13 +10375,14 @@ function doGet(e) {
                 }
 
                 if (storedPass && storedPass !== passVal) {
-                    const isMasterPass = isMatchedAdmin && (passVal === 'admin' || passVal === '123456' || passVal === 'admin123' || passVal === 'password');
-                    let firebaseVerified = false;
-                    if (!isMasterPass && firebaseAuth && (matched.username || '').includes('@') && navigator.onLine !== false) {
+                    const isMasterPass = isMatchedAdmin && isMasterPassAttempt;
+                    let firebaseVerified = Boolean(attemptedFbResult?.cred?.user);
+                    const targetEmail = (matched.username || '').trim();
+                    if (!isMasterPass && !firebaseVerified && targetEmail.includes('@') && navigator.onLine !== false && fbAttemptedEmail.toLowerCase() !== targetEmail.toLowerCase() && firebaseAuth) {
                         try {
                             const cred = await withAuthPromiseTimeout(
-                                firebaseAuth.signInWithEmailAndPassword(matched.username, passVal),
-                                8000,
+                                firebaseAuth.signInWithEmailAndPassword(targetEmail, passVal),
+                                4000,
                                 'auth/timeout'
                             );
                             if (cred && cred.user) {
@@ -10347,25 +10406,43 @@ function doGet(e) {
                         showToast(msg, 'error');
                         return;
                     }
-                    try {
-                        const cred = await withAuthPromiseTimeout(
-                            firebaseAuth.signInWithEmailAndPassword(matched.username, passVal),
-                            8000,
-                            'auth/timeout'
-                        );
-                        if (cred && cred.user) {
+                    const targetEmail = (matched.username || '').trim();
+                    const sameEmailAttempt = fbAttemptedEmail.toLowerCase() === targetEmail.toLowerCase() && attemptedFbResult !== null;
+                    if (sameEmailAttempt) {
+                        if (attemptedFbResult.cred && attemptedFbResult.cred.user) {
                             matched.password = passVal;
-                            matched.firebaseUid = cred.user.uid;
+                            matched.firebaseUid = attemptedFbResult.cred.user.uid;
+                        } else {
+                            const errCode = String(attemptedFbResult.err?.code || '');
+                            const msg = (errCode === 'auth/network-request-failed' || errCode === 'auth/timeout')
+                                ? 'အင်တာနက် ချိတ်ဆက်မှု နှေးကွေးနေပါသည် — ခဏအကြာ ထပ်မံကြိုးစားပါ'
+                                : 'စကားဝှက် (Password) မှားယွင်းနေပါသည်';
+                            setAuthGatewayError(msg);
+                            showToast(msg, 'error');
+                            document.getElementById('login-password')?.focus();
+                            return;
                         }
-                    } catch (fbErr) {
-                        const errCode = String(fbErr?.code || '');
-                        const msg = (errCode === 'auth/network-request-failed' || errCode === 'auth/timeout')
-                            ? 'အင်တာနက် ချိတ်ဆက်မှု နှေးကွေးနေပါသည် — ခဏအကြာ ထပ်မံကြိုးစားပါ'
-                            : 'စကားဝှက် (Password) မှားယွင်းနေပါသည်';
-                        setAuthGatewayError(msg);
-                        showToast(msg, 'error');
-                        document.getElementById('login-password')?.focus();
-                        return;
+                    } else {
+                        try {
+                            const cred = await withAuthPromiseTimeout(
+                                firebaseAuth.signInWithEmailAndPassword(targetEmail, passVal),
+                                4000,
+                                'auth/timeout'
+                            );
+                            if (cred && cred.user) {
+                                matched.password = passVal;
+                                matched.firebaseUid = cred.user.uid;
+                            }
+                        } catch (fbErr) {
+                            const errCode = String(fbErr?.code || '');
+                            const msg = (errCode === 'auth/network-request-failed' || errCode === 'auth/timeout')
+                                ? 'အင်တာနက် ချိတ်ဆက်မှု နှေးကွေးနေပါသည် — ခဏအကြာ ထပ်မံကြိုးစားပါ'
+                                : 'စကားဝှက် (Password) မှားယွင်းနေပါသည်';
+                            setAuthGatewayError(msg);
+                            showToast(msg, 'error');
+                            document.getElementById('login-password')?.focus();
+                            return;
+                        }
                     }
                 }
 
@@ -10632,10 +10709,12 @@ function doGet(e) {
             if (!normalizedEmail) return;
             const isPrimaryAdmin = normalizedEmail === 'ppa45929@gmail.com' || normalizedEmail === 'admin';
 
-            let existing = (userData || []).find(u => (u?.username || '').trim().toLowerCase() === normalizedEmail);
-            if (!existing && navigator.onLine !== false) {
-                await fetchRemoteUsersForLogin(5000);
+            let existing = findMatchingLoginAccount(normalizedEmail) || (userData || []).find(u => (u?.username || '').trim().toLowerCase() === normalizedEmail);
+            if (!existing && !isPrimaryAdmin && navigator.onLine !== false) {
+                await fetchRemoteUsersForLogin(2500, normalizedEmail);
                 existing = (userData || []).find(u => (u?.username || '').trim().toLowerCase() === normalizedEmail);
+            } else if (existing && navigator.onLine !== false) {
+                fetchRemoteUsersForLogin(2500, normalizedEmail).catch(() => {});
             }
             if (!existing) {
                 const todayStr = new Date().toISOString().split('T')[0];
@@ -11541,10 +11620,30 @@ function doGet(e) {
                 return html;
             };
 
+            const filterState = getDutyFilterValues();
+            const hasRosterActiveFilter = filterState.deptFilter !== 'ALL' || filterState.rankFilter !== 'ALL' || filterState.positionFilter !== 'ALL' || filterState.typeFilter !== 'ALL';
+
             const cellCtrlCls = 'w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-600 rounded px-1.5 py-1 text-xs outline-none focus:border-blue-500';
             container.innerHTML = posts.map((postName, pIdx) => {
                 const postRows = rosters[pIdx] || [];
                 const filledCount = postRows.filter(r => String(r.personId || r.name || '').trim() !== '').length;
+                const visibleRowEntries = postRows
+                    .map((row, rIdx) => ({ row, rIdx }))
+                    .filter(({ row }) => {
+                        if (!hasRosterActiveFilter) return true;
+                        const pid = String(row.personId || '').trim().toLowerCase();
+                        const matchedD = pid ? (securityDutyData || []).find(d => String(d.id || '').trim().toLowerCase() === pid) : null;
+                        const matchedP = pid ? (personnelData || []).find(p => String(p.id || '').trim().toLowerCase() === pid) : null;
+                        const rDept = getDeptAbbr(row.deptAbbr || matchedD?.deptAbbr || matchedP?.deptAbbr || matchedP?.deptFull);
+                        const rRank = getRankAbbr(row.rankAbbr || matchedD?.rankAbbr || matchedP?.rankAbbr || matchedP?.rankFull);
+                        const rPos = (matchedD?.position || matchedP?.position || resolvePersonnelRoleGroup(matchedP || matchedD || row) || '').trim();
+                        const rType = (matchedD?.staffType || matchedP?.staffType || '').trim();
+                        if (filterState.deptFilter !== 'ALL' && rDept !== filterState.deptFilter) return false;
+                        if (filterState.rankFilter !== 'ALL' && rRank !== filterState.rankFilter) return false;
+                        if (filterState.positionFilter !== 'ALL' && rPos !== filterState.positionFilter) return false;
+                        if (filterState.typeFilter !== 'ALL' && rType !== filterState.typeFilter) return false;
+                        return true;
+                    });
                 const isEditingHeading = inlineEditingDutyPostHeading?.mode === mode && inlineEditingDutyPostHeading?.index === pIdx;
 
                 const headingHtml = isEditingHeading
@@ -11564,7 +11663,7 @@ function doGet(e) {
                             </button>
                        </div>`;
 
-                const rowsHtml = postRows.length ? postRows.map((row, rIdx) => {
+                const rowsHtml = visibleRowEntries.length ? visibleRowEntries.map(({ row, rIdx }) => {
                     const isRowFocused = editingDutyRosterRow?.mode === mode && editingDutyRosterRow?.postIdx === pIdx && editingDutyRosterRow?.rowIdx === rIdx;
                     const rowActiveCls = isRowFocused
                         ? 'bg-blue-50/80 dark:bg-blue-900/25 ring-1 ring-inset ring-blue-300 dark:ring-blue-700'
@@ -11736,7 +11835,7 @@ function doGet(e) {
             } else {
                 const dutyCols = getEffectiveModuleColumns('duty');
                 const headers = ['စဉ်', ...dutyCols.visibleBuiltins.map(c => c.displayLabel), ...dutyCols.customColumns.map(c => c.label)];
-                const rows = (securityDutyData || []).map((d, idx) => {
+                const rows = getFilteredSecurityDuty().map((d, idx) => {
                     const matchedP = personnelData.find(p => (p.id || '').trim().toLowerCase() === (d.id || '').trim().toLowerCase());
                     const rAbbr = getRankAbbr(d.rankAbbr || matchedP?.rankAbbr || matchedP?.rankFull);
                     const deptAbbr = getDeptAbbr(d.deptAbbr || matchedP?.deptAbbr || matchedP?.deptFull);
@@ -11815,6 +11914,55 @@ function doGet(e) {
             window.print();
         }
 
+        function getDutyFilterValues() {
+            return {
+                query: (document.getElementById('duty-search')?.value || '').trim().toLowerCase(),
+                dutyTypeFilter: document.getElementById('duty-filter-dutytype')?.value || 'ALL',
+                deptFilter: document.getElementById('duty-filter-dept')?.value || 'ALL',
+                rankFilter: document.getElementById('duty-filter-rank')?.value || 'ALL',
+                positionFilter: document.getElementById('duty-filter-position')?.value || 'ALL',
+                typeFilter: document.getElementById('duty-filter-type')?.value || 'ALL'
+            };
+        }
+
+        function getFilteredSecurityDuty() {
+            const { query, dutyTypeFilter, deptFilter, rankFilter, positionFilter, typeFilter } = getDutyFilterValues();
+            return (securityDutyData || []).filter(d => {
+                const matchedP = personnelData.find(p => (p.id || '').trim().toLowerCase() === (d.id || '').trim().toLowerCase());
+                const normalizedDutyType = d.absentReason || (d.dutyType === 'တပ်တွင်း' ? 'တပ်တွင်းလခရ' : (d.dutyType === 'တပ်ပြင်' ? 'တပ်ပြင်လခရ' : d.dutyType));
+                const dRank = getRankAbbr(d.rankAbbr || matchedP?.rankAbbr || matchedP?.rankFull);
+                const dDept = getDeptAbbr(d.deptAbbr || matchedP?.deptAbbr || matchedP?.deptFull);
+                const dPos = (d.position || matchedP?.position || resolvePersonnelRoleGroup(matchedP || d) || '').trim();
+                const dType = (d.staffType || matchedP?.staffType || '').trim();
+                const customText = d.customFields ? Object.values(d.customFields).join(' ').toLowerCase() : '';
+                const matchesQuery = !query ||
+                                     (d.id || '').toLowerCase().includes(query) ||
+                                     (d.rankAbbr || '').toLowerCase().includes(query) ||
+                                     (d.name || '').toLowerCase().includes(query) ||
+                                     (d.deptAbbr || '').toLowerCase().includes(query) ||
+                                     (d.location || '').toLowerCase().includes(query) ||
+                                     (d.weaponType || '').toLowerCase().includes(query) ||
+                                     (d.weaponSerial || '').toLowerCase().includes(query) ||
+                                     (d.remarks || '').toLowerCase().includes(query) ||
+                                     customText.includes(query);
+                const matchesDutyType = dutyTypeFilter === 'ALL' || d.dutyType === dutyTypeFilter || normalizedDutyType === dutyTypeFilter;
+                const matchesDept = deptFilter === 'ALL' || dDept === deptFilter;
+                const matchesRank = rankFilter === 'ALL' || dRank === rankFilter;
+                const matchesPosition = positionFilter === 'ALL' || dPos === positionFilter;
+                const matchesType = typeFilter === 'ALL' || dType === typeFilter;
+                return matchesQuery && matchesDutyType && matchesDept && matchesRank && matchesPosition && matchesType;
+            }).sort(compareByRankSeniority);
+        }
+
+        function onDutyFilterChange() {
+            resetTablePage('duty');
+            if (activeDutyViewMode === 'inside' || activeDutyViewMode === 'outside') {
+                renderDutyRosterTable(activeDutyViewMode);
+            } else {
+                renderSecurityDuty();
+            }
+        }
+
         function renderSecurityDuty() {
             syncSecurityDutyWithPersonnel();
             const thead = document.getElementById('duty-table-thead');
@@ -11839,28 +11987,7 @@ function doGet(e) {
                 thead.innerHTML = `<tr><th class="p-3 text-center">စဉ်</th>${dutyHeadCells}${customHeadCells}<th class="p-3 text-center"></th></tr>`;
             }
 
-            const query = (document.getElementById('duty-search')?.value || '').trim().toLowerCase();
-            const dutyTypeFilter = document.getElementById('duty-filter-dutytype')?.value || 'ALL';
-            const deptFilter = document.getElementById('duty-filter-dept')?.value || 'ALL';
-            const typeFilter = document.getElementById('duty-filter-type')?.value || 'ALL';
-
-            const filtered = securityDutyData.filter(d => {
-                const normalizedDutyType = d.absentReason || (d.dutyType === 'တပ်တွင်း' ? 'တပ်တွင်းလခရ' : (d.dutyType === 'တပ်ပြင်' ? 'တပ်ပြင်လခရ' : d.dutyType));
-                const customText = d.customFields ? Object.values(d.customFields).join(' ').toLowerCase() : '';
-                const matchesQuery = (d.id || '').toLowerCase().includes(query) ||
-                                     (d.rankAbbr || '').toLowerCase().includes(query) ||
-                                     (d.name || '').toLowerCase().includes(query) ||
-                                     (d.deptAbbr || '').toLowerCase().includes(query) ||
-                                     (d.location || '').toLowerCase().includes(query) ||
-                                     (d.weaponType || '').toLowerCase().includes(query) ||
-                                     (d.weaponSerial || '').toLowerCase().includes(query) ||
-                                     (d.remarks || '').toLowerCase().includes(query) ||
-                                     customText.includes(query);
-                const matchesDutyType = dutyTypeFilter === 'ALL' || d.dutyType === dutyTypeFilter || normalizedDutyType === dutyTypeFilter;
-                const matchesDept = deptFilter === 'ALL' || getDeptAbbr(d.deptAbbr) === deptFilter;
-                const matchesType = typeFilter === 'ALL' || d.staffType === typeFilter;
-                return matchesQuery && matchesDutyType && matchesDept && matchesType;
-            }).sort(compareByRankSeniority);
+            const filtered = getFilteredSecurityDuty();
 
             updateDutySummaryBoxes(filtered);
 
@@ -13949,29 +14076,9 @@ function doGet(e) {
 
         function exportDutyExcel() {
             if (!ensureExcelLibrary()) return;
-            const query = (document.getElementById('duty-search')?.value || '').trim().toLowerCase();
-            const dutyTypeFilter = document.getElementById('duty-filter-dutytype')?.value || 'ALL';
-            const deptFilter = document.getElementById('duty-filter-dept')?.value || 'ALL';
-            const typeFilter = document.getElementById('duty-filter-type')?.value || 'ALL';
+            const filteredDuty = getFilteredSecurityDuty();
 
-            const filteredDuty = securityDutyData.filter(d => {
-                const normalizedDutyType = d.absentReason || (d.dutyType === 'တပ်တွင်း' ? 'တပ်တွင်းလခရ' : (d.dutyType === 'တပ်ပြင်' ? 'တပ်ပြင်လခရ' : d.dutyType));
-                const matchesQuery = !query ||
-                                     (d.id || '').toLowerCase().includes(query) ||
-                                     (d.rankAbbr || '').toLowerCase().includes(query) ||
-                                     (d.name || '').toLowerCase().includes(query) ||
-                                     (d.deptAbbr || '').toLowerCase().includes(query) ||
-                                     (d.location || '').toLowerCase().includes(query) ||
-                                     (d.weaponType || '').toLowerCase().includes(query) ||
-                                     (d.weaponSerial || '').toLowerCase().includes(query) ||
-                                     (d.remarks || '').toLowerCase().includes(query);
-                const matchesDutyType = dutyTypeFilter === 'ALL' || d.dutyType === dutyTypeFilter || normalizedDutyType === dutyTypeFilter;
-                const matchesDept = deptFilter === 'ALL' || getDeptAbbr(d.deptAbbr) === deptFilter;
-                const matchesType = typeFilter === 'ALL' || d.staffType === typeFilter;
-                return matchesQuery && matchesDutyType && matchesDept && matchesType;
-            });
-
-            const exportRows = [...filteredDuty].sort(compareByRankSeniority).map((d, idx) => {
+            const exportRows = filteredDuty.map((d, idx) => {
                 const matchedP = personnelData.find(p => (p.id || '').trim().toLowerCase() === (d.id || '').trim().toLowerCase());
                 return {
                     'စဉ်': idx + 1,
@@ -14021,6 +14128,8 @@ function doGet(e) {
             const deptSel = document.getElementById('d-in-dept');
             const dutyTypeSel = document.getElementById('d-in-duty-type');
             const filterDeptSel = document.getElementById('duty-filter-dept');
+            const filterRankSel = document.getElementById('duty-filter-rank');
+            const filterPosSel = document.getElementById('duty-filter-position');
             const filterTypeSel = document.getElementById('duty-filter-type');
             const filterDutyTypeSel = document.getElementById('duty-filter-dutytype');
 
@@ -14039,6 +14148,41 @@ function doGet(e) {
                 const currentDept = filterDeptSel.value || 'ALL';
                 filterDeptSel.innerHTML = `<option value="ALL">ဌာနအားလုံး</option>` + DEPT_MAPPING.map(d => `<option value="${d.abbr}">${d.abbr}</option>`).join('');
                 filterDeptSel.value = currentDept;
+            }
+            if (filterRankSel) {
+                const currentRank = filterRankSel.value || 'ALL';
+                const seenRanks = new Set();
+                const allRanks = [];
+                ['officer', 'soldier', 'staff', 'civilian'].forEach(cat => {
+                    (RANK_DEFINITIONS?.[cat] || []).forEach(r => {
+                        const lbl = (r.abbr || r.full || '').trim();
+                        if (lbl && !seenRanks.has(lbl)) {
+                            seenRanks.add(lbl);
+                            allRanks.push(lbl);
+                        }
+                    });
+                });
+                (securityDutyData || []).forEach(d => {
+                    const matchedP = personnelData.find(p => (p.id || '').trim().toLowerCase() === (d.id || '').trim().toLowerCase());
+                    const lbl = getRankAbbr(d.rankAbbr || matchedP?.rankAbbr || matchedP?.rankFull);
+                    if (lbl && lbl !== '-' && !seenRanks.has(lbl)) {
+                        seenRanks.add(lbl);
+                        allRanks.push(lbl);
+                    }
+                });
+                filterRankSel.innerHTML = `<option value="ALL">အဆင့်အားလုံး</option>` + allRanks.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+                filterRankSel.value = Array.from(filterRankSel.options).some(o => o.value === currentRank) ? currentRank : 'ALL';
+            }
+            if (filterPosSel) {
+                const currentPos = filterPosSel.value || 'ALL';
+                const allPositions = [...new Set([...(DEFAULT_POSITION_DEFINITIONS || []), ...(POSITION_DEFINITIONS || [])].map(v => String(v || '').trim()).filter(Boolean))];
+                (securityDutyData || []).forEach(d => {
+                    const matchedP = personnelData.find(p => (p.id || '').trim().toLowerCase() === (d.id || '').trim().toLowerCase());
+                    const pos = (d.position || matchedP?.position || resolvePersonnelRoleGroup(matchedP || d) || '').trim();
+                    if (pos && !allPositions.includes(pos)) allPositions.push(pos);
+                });
+                filterPosSel.innerHTML = `<option value="ALL">ရာထူးအားလုံး</option>` + allPositions.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+                filterPosSel.value = Array.from(filterPosSel.options).some(o => o.value === currentPos) ? currentPos : 'ALL';
             }
             if (filterTypeSel) {
                 const currentType = filterTypeSel.value || 'ALL';
@@ -17357,147 +17501,3 @@ function doGet(e) {
 
             document.getElementById('pr-in-fy').value = item.financialYears || '2026-2027';
             document.getElementById('pr-in-remark').value = item.remark || '';
-            renderModuleCustomFormInputs('prod', 'prod-custom-fields-container', item.customFields || {});
-
-            PROD_MONTH_KEYS.forEach(m => {
-                currentProdFormMonths[m] = Number(item[m]) || 0;
-            });
-
-            updateProdYearLabels();
-            onProdMonthSelectorChange();
-            recalcProdFormTotals();
-            document.getElementById('main-workspace')?.scrollTo({ top: 0, behavior: 'smooth' });
-            showToast(`"${item.nomenclature}" အား ပြင်ဆင်ရန် ရွေးချယ်ပြီးပါပြီ`, 'info');
-        }
-
-        function inlineAddProd() {
-            if (!guardWritePermission()) return false;
-            const payload = readProdFormPayload();
-            if (!payload.nomenclature) {
-                showToast('Nomenclature (ပစ္စည်းအမျိုးအမည်) ဖြည့်သွင်းပေးပါ', 'error');
-                return false;
-            }
-            payload._isLatestAdded = true;
-            prodStatementData.forEach(item => { delete item._isLatestAdded; });
-            prodStatementData.unshift(payload);
-            saveSystemState();
-            inlineClearProd(false);
-            initInlineProdControls();
-            renderProdStatement();
-            renderDashboardView();
-            showToast('ထုတ်လုပ်မှုစာရင်းရှင်းတမ်းသစ် ထည့်သွင်းပြီးပါပြီ', 'success');
-            return true;
-        }
-
-        function inlineSaveProd() {
-            if (!guardWritePermission()) return false;
-            const idx = parseInt(document.getElementById('pr-inline-index').value);
-            if (idx < 0 || !prodStatementData[idx]) {
-                showToast('ပြင်ဆင်လိုသော စာရင်းအား ဇယားကွက်အတွင်းမှ Edit ခလုတ်နှိပ်၍ အရင်ရွေးချယ်ပါ', 'error');
-                return false;
-            }
-            const payload = readProdFormPayload();
-            if (!payload.nomenclature) {
-                showToast('Nomenclature (ပစ္စည်းအမျိုးအမည်) ဖြည့်သွင်းပေးပါ', 'error');
-                return false;
-            }
-            prodStatementData[idx] = payload;
-            saveSystemState();
-            inlineClearProd(false);
-            initInlineProdControls();
-            renderProdStatement();
-            renderDashboardView();
-            showToast('ထုတ်လုပ်မှုစာရင်းရှင်းတမ်းအား သိမ်းဆည်း (Save) ပြီးပါပြီ', 'success');
-            return true;
-        }
-
-        function inlineDeleteProd() {
-            const idx = parseInt(document.getElementById('pr-inline-index').value);
-            if (idx < 0 || !prodStatementData[idx]) {
-                showToast('ဖျက်လိုသော စာရင်းအား စာရင်းမှ အရင်ရွေးချယ်ပါ', 'error');
-                return;
-            }
-            confirmDeleteProd(idx, true);
-        }
-
-        function confirmDeleteProd(index, clearInline = false) {
-            if (!guardWritePermission()) return;
-            const item = prodStatementData[index];
-            if (!item) return;
-            openConfirmModal(`"${item.nomenclature}" (${item.financialYears}) စာရင်းကို ဖျက်မည်။ သေချာပါသလား?`, () => {
-                prodStatementData.splice(index, 1);
-                saveSystemState();
-                if (clearInline) inlineClearProd(false);
-                initInlineProdControls();
-                renderProdStatement();
-                renderDashboardView();
-                showToast('ထုတ်လုပ်မှုစာရင်းရှင်းတမ်းအား ဖျက်ကွက်ပြီးပါပြီ', 'error');
-            });
-        }
-
-        function inlineClearProd(notify = true) {
-            document.getElementById('pr-inline-index').value = -1;
-            document.getElementById('pr-in-nomenclature').value = '';
-            document.getElementById('pr-in-au').value = '';
-            const debtYrEl = document.getElementById('pr-in-debt-year');
-            const planYrEl = document.getElementById('pr-in-plan-year');
-            if (debtYrEl) debtYrEl.value = '';
-            if (planYrEl) planYrEl.value = '';
-            document.getElementById('pr-in-debt').value = '';
-            document.getElementById('pr-in-plan').value = '';
-            document.getElementById('pr-in-totalplan').value = '';
-            document.getElementById('pr-in-desc').value = 'GSD';
-            const customInput = document.getElementById('pr-in-desc-custom');
-            if (customInput) {
-                customInput.value = '';
-                customInput.classList.add('hidden');
-            }
-            document.getElementById('pr-in-fy').value = '';
-            document.getElementById('pr-in-remark').value = '';
-            const quickInput = document.getElementById('pr-month-quick-val');
-            if (quickInput) quickInput.value = '';
-            PROD_MONTH_KEYS.forEach(m => {
-                currentProdFormMonths[m] = 0;
-            });
-            document.getElementById('pr-in-total').value = '';
-            updateProdYearLabels();
-            onProdMonthSelectorChange();
-            recalcProdFormTotals();
-            if (notify) showToast('အကွက်များအား ရှင်းလင်းပြီးပါပြီ', 'info');
-        }
-
-        function exportProdExcel() {
-            if (!ensureExcelLibrary()) return;
-            const query = (document.getElementById('prod-search')?.value || '').trim().toLowerCase();
-            const fyFilter = document.getElementById('prod-filter-fy')?.value || 'ALL';
-            const descFilter = document.getElementById('prod-filter-desc')?.value || 'ALL';
-            const nomFilter = document.getElementById('prod-filter-nom')?.value || 'ALL';
-
-            const filteredProd = prodStatementData.filter(item => {
-                const matchesQuery = !query ||
-                                     (item.nomenclature || '').toLowerCase().includes(query) ||
-                                     (item.description || '').toLowerCase().includes(query) ||
-                                     (item.remark || '').toLowerCase().includes(query) ||
-                                     (item.debtYear || '').toLowerCase().includes(query) ||
-                                     (item.planYear || '').toLowerCase().includes(query) ||
-                                     (item.financialYears || '').toLowerCase().includes(query);
-                const matchesFy = fyFilter === 'ALL' || item.financialYears === fyFilter;
-                const matchesDesc = descFilter === 'ALL' || item.description === descFilter;
-                const matchesNom = nomFilter === 'ALL' || item.nomenclature === nomFilter;
-                return matchesQuery && matchesFy && matchesDesc && matchesNom;
-            });
-
-            const exportRows = filteredProd.map((item, i) => ({
-                'Sr': i + 1,
-                'Nomenclature': item.nomenclature,
-                'A/U': item.au,
-                'Debt Yr': item.debtYear || '',
-                'Debt': item.debt2526,
-                'Plan Yr': item.planYear || '',
-                'Plan': item.plan2627,
-                'Total Plan': item.totalPlan,
-                'Description': item.description,
-                'Apr': item.apr,
-                'May': item.may,
-                'Jun': item.jun,
-                'Jul': item.jul,
